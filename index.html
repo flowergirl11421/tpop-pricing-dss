@@ -724,6 +724,19 @@
     body { background: #fff; }
     .card { box-shadow: none; break-inside: avoid; }
   }
+  /* User feedback */
+  .fb-card { margin-top: 20px; }
+  .fb-scale { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin: 6px 0 14px; }
+  .fb-scale input { position: absolute; opacity: 0; }
+  .fb-scale span { display: flex; align-items: center; justify-content: center; min-height: 40px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); cursor: pointer; font-weight: 600; }
+  .fb-scale input:checked + span { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .fb-scale input:focus-visible + span { outline: 3px solid var(--teal); outline-offset: 2px; }
+  @media (max-width: 560px) { .fb-scale { grid-template-columns: repeat(5, 1fr); } }
+  .fb-card fieldset { border: 0; margin: 0; padding: 0; }
+  .fb-card input[type=text], .fb-card textarea { width: 100%; font: inherit; padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); margin: 4px 0 12px; }
+  .fb-hp { position: absolute; left: -9999px; }
+  .fb-note { font-size: 12px; color: var(--text-muted); margin: 10px 0 0; }
+  @media print { .fb-card { display: none; } }
 </style>
 </head>
 <body>
@@ -1362,6 +1375,23 @@
         <div class="qg-step"><div class="qg-num">C</div><div><strong>ทำซ้ำผลได้ (Reproducibility)</strong><br>เมื่อกำหนด Random Seed และจำนวนรอบ R เดิม ช่วงความเชื่อมั่น 95% Krinsky-Robb จะให้ค่าเดิมทุกครั้ง 100%</div></div>
       </div>
     </div>
+  </section>
+  <section class="card fb-card" aria-labelledby="fb-title">
+    <h2 class="card-title" id="fb-title">ให้คะแนนเว็บไซต์นี้ (คะแนนจากผู้ใช้งาน)</h2>
+    <form id="fb-form">
+      <fieldset>
+        <legend>คะแนนความพึงพอใจ (1 = น้อยที่สุด, 10 = มากที่สุด)</legend>
+        <div class="fb-scale" id="fb-scale"></div>
+      </fieldset>
+      <label for="fb-name">ชื่อ (ไม่บังคับ)</label>
+      <input type="text" id="fb-name" maxlength="80" autocomplete="name">
+      <label for="fb-comment">ข้อเสนอแนะ (ไม่บังคับ)</label>
+      <textarea id="fb-comment" rows="4" maxlength="2000"></textarea>
+      <input type="text" id="fb-website" class="fb-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button type="submit" class="btn btn-primary" id="fb-submit">ส่งความคิดเห็น</button>
+      <span id="fb-status" role="status"></span>
+    </form>
+    <p class="fb-note">เว็บไซต์นี้บันทึก IP address, เวลาเข้าใช้งาน, ข้อมูลเบราว์เซอร์ และรหัสสุ่มประจำเครื่อง เพื่อนับและวิเคราะห์ผู้ใช้งาน รวมถึงคะแนน ชื่อ และข้อเสนอแนะที่คุณส่ง โดยผู้ดูแลเว็บไซต์เป็นผู้เก็บข้อมูล</p>
   </section>
 </main>
 
@@ -2290,6 +2320,67 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
 renderScorecardTab();
 runSimulation(false);
 calcIndividual();
+</script>
+
+<script>
+// ==================== USER FEEDBACK & VISIT LOG ====================
+(() => {
+  // วาง Web app URL จาก Google Apps Script ที่นี่ (ดู FEEDBACK_SETUP.md)
+  const ENDPOINT = "https://script.google.com/macros/s/AKfycbyIZwgzkkijUS76WEBDzP2BWE5TlVfUMcmNorGa71jkCyDd8IbOVNCXS7Cb36N4gFGI/exec";
+
+  const $ = id => document.getElementById(id);
+  $("fb-scale").innerHTML = Array.from({ length: 10 }, (_, i) =>
+    `<label><input type="radio" name="rating" value="${i + 1}" required><span>${i + 1}</span></label>`).join("");
+
+  if (!ENDPOINT) {
+    $("fb-submit").disabled = true;
+    $("fb-status").textContent = "ยังไม่เปิดรับความคิดเห็น";
+    return;
+  }
+
+  let visitorId;
+  try {
+    visitorId = localStorage.getItem("visitorId");
+    if (!visitorId) localStorage.setItem("visitorId", visitorId = Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+  } catch { visitorId = "no-storage"; }
+
+  // GitHub Pages / Apps Script อ่าน IP ผู้ใช้ไม่ได้ จึงถามจากบริการ ipify
+  const ip = fetch("https://api.ipify.org?format=json", { signal: AbortSignal.timeout?.(4000) })
+    .then(r => r.json()).then(d => d.ip).catch(() => "");
+
+  // ส่งเป็น text/plain เพื่อไม่ให้เกิด CORS preflight ซึ่ง Apps Script ไม่รองรับ
+  const send = async data => {
+    const res = await fetch(ENDPOINT, {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ ...data, visitorId, ip: await ip, userAgent: navigator.userAgent, referrer: document.referrer })
+    });
+    if (!(await res.json()).ok) throw new Error("rejected");
+  };
+
+  send({ type: "visit" }).catch(() => {});
+
+  $("fb-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    if ($("fb-website").value) return;
+    $("fb-submit").disabled = true;
+    $("fb-status").textContent = "กำลังส่ง…";
+    try {
+      await send({
+        type: "feedback",
+        rating: Number(new FormData(e.target).get("rating")),
+        name: $("fb-name").value.trim(),
+        comment: $("fb-comment").value.trim()
+      });
+      e.target.reset();
+      $("fb-status").textContent = "ส่งแล้ว ขอบคุณครับ/ค่ะ";
+    } catch {
+      $("fb-status").textContent = "ส่งไม่สำเร็จ กรุณาลองใหม่";
+    }
+    $("fb-submit").disabled = false;
+  });
+})();
 </script>
 </body>
 </html>
