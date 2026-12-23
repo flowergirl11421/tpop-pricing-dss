@@ -1,0 +1,2295 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T-POP Concert Pricing & Decentralization Simulator | ECON408 MVSD V1.0</title>
+<meta name="description" content="แบบจำลองจำลองสถานการณ์ราคาบัตรคอนเสิร์ต ค่าใช้จ่ายแฝง และการกระจายการจัดงาน T-POP จากข้อมูลสังเคราะห์ MVSD V1.0 วิชา ECON408">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F4F6FA;
+    --surface: #FFFFFF;
+    --surface-2: #F8FAFC;
+    --border: #DCE3EC;
+    --border-strong: #C2CDDC;
+    --navy: #1B365D;
+    --navy-dark: #122440;
+    --navy-soft: #E8EEF6;
+    --teal: #1E7A74;
+    --teal-soft: #E6F4F2;
+    --coral: #C85048;
+    --coral-soft: #FCECEB;
+    --amber: #B9770E;
+    --amber-soft: #FEF5E4;
+    --amber-border: #F0C978;
+    --sage: #2D7D53;
+    --sage-soft: #E8F5EE;
+    --text: #10243A;
+    --text-muted: #52667D;
+    --text-subtle: #6E8298;
+    --shadow-sm: 0 1px 3px rgba(16, 36, 58, 0.06), 0 1px 2px rgba(16, 36, 58, 0.04);
+    --shadow-md: 0 6px 18px rgba(16, 36, 58, 0.08);
+    --radius: 14px;
+    --radius-sm: 9px;
+    --font: 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans Thai', Tahoma, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Header */
+  .site-header {
+    background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 65%, #244F6E 100%);
+    color: #fff;
+    padding: 22px 20px 18px;
+    border-bottom: 3px solid var(--teal);
+  }
+  .header-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.22);
+    color: #F4F8FC;
+  }
+  .badge.amber { background: #F5B041; color: #2D1E00; border-color: #F5B041; }
+  .badge.teal { background: #269B93; color: #fff; border-color: #269B93; }
+  .site-header h1 {
+    margin: 0;
+    font-size: clamp(20px, 2.7vw, 28px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+  .site-header .subtitle {
+    margin: 6px 0 0;
+    font-size: clamp(13px, 1.4vw, 14.5px);
+    color: #D7E3F0;
+    max-width: 780px;
+  }
+  .author-card {
+    background: rgba(255,255,255,0.10);
+    border: 1px solid rgba(255,255,255,0.20);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    min-width: 240px;
+    backdrop-filter: blur(4px);
+  }
+  .author-card .label { color: #B8CCE0; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .author-card .name { font-weight: 700; font-size: 14px; color: #fff; margin-top: 2px; }
+  .author-card .meta { color: #DCE8F4; font-size: 12px; }
+
+  /* Main Container */
+  .container {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 16px 16px 48px;
+  }
+
+  /* Disclaimer Banner */
+  .disclaimer {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: var(--amber-soft);
+    border: 1px solid var(--amber-border);
+    border-left: 5px solid var(--amber);
+    border-radius: var(--radius-sm);
+    padding: 11px 15px;
+    font-size: 13px;
+    color: #5C3D04;
+    margin-bottom: 16px;
+  }
+  .disclaimer strong { color: #3D2700; }
+  .disclaimer-icon { font-size: 18px; line-height: 1.3; flex-shrink: 0; }
+
+  /* Tabs */
+  .tabs-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: var(--surface);
+    padding: 7px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 18px;
+  }
+  .tab-btn {
+    flex: 1 1 auto;
+    min-width: 140px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    min-height: 44px;
+  }
+  .tab-btn:hover { background: var(--navy-soft); color: var(--navy); }
+  .tab-btn.active {
+    background: var(--navy);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(27,54,93,0.28);
+  }
+  .tab-pill {
+    font-size: 10.5px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--amber);
+    color: #fff;
+    font-weight: 700;
+  }
+  .tab-btn.active .tab-pill { background: #F5B041; color: #2D1E00; }
+
+  .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Cards & Layout */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow-sm);
+  }
+  .card-title {
+    margin: 0 0 4px;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .card-sub {
+    margin: 0 0 14px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .sim-grid {
+    display: grid;
+    grid-template-columns: 365px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 1020px) {
+    .sim-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Quick Guide Strip */
+  .quick-guide {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 720px) { .quick-guide { grid-template-columns: 1fr; } }
+  .qg-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 13px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 12.5px;
+  }
+  .qg-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--navy-soft); color: var(--navy);
+    font-weight: 700; font-size: 12px;
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+
+  /* Presets */
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .preset-btn {
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--navy);
+    cursor: pointer;
+    transition: all 0.14s ease;
+    min-height: 34px;
+  }
+  .preset-btn:hover { background: var(--navy-soft); border-color: var(--navy); }
+  .preset-btn.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+  /* Controls */
+  .ctrl-group {
+    padding: 11px 0;
+    border-top: 1px dashed var(--border);
+  }
+  .ctrl-group:first-of-type { border-top: none; padding-top: 4px; }
+  .ctrl-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+    gap: 6px;
+  }
+  .ctrl-tag {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--navy-soft);
+    color: var(--navy);
+  }
+  .ctrl-tag.extra { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+  .ctrl-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ctrl-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--navy);
+    height: 6px;
+    cursor: pointer;
+  }
+  .ctrl-row input[type="number"],
+  .ctrl-select,
+  .ind-input {
+    font-family: var(--font);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 7px 9px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    color: var(--text);
+    background: #fff;
+    min-height: 38px;
+  }
+  .ctrl-row input[type="number"] { width: 88px; text-align: right; }
+  .ctrl-select { width: 100%; cursor: pointer; font-weight: 500; }
+  input.invalid { border-color: var(--coral) !important; background: var(--coral-soft) !important; }
+  .ctrl-hint { font-size: 11.5px; color: var(--text-subtle); margin-top: 4px; }
+
+  .two-col-mini {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  /* Buttons */
+  .btn-stack { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    font-family: var(--font);
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 10px 15px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    transition: all 0.15s ease;
+  }
+  .btn-primary {
+    background: var(--navy);
+    color: #fff;
+    box-shadow: 0 3px 8px rgba(27,54,93,0.22);
+    width: 100%;
+  }
+  .btn-primary:hover { background: var(--navy-dark); }
+  .btn-secondary {
+    background: var(--surface-2);
+    border-color: var(--border-strong);
+    color: var(--navy);
+    flex: 1;
+  }
+  .btn-secondary:hover { background: var(--navy-soft); }
+  .btn-teal {
+    background: var(--teal-soft);
+    border-color: #A4D5D1;
+    color: var(--teal);
+    flex: 1;
+  }
+  .btn-teal:hover { background: var(--teal); color: #fff; }
+  .btn-sm { padding: 6px 12px; font-size: 12px; min-height: 34px; }
+
+  /* Alerts */
+  .alert-box {
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 12.8px;
+    margin-bottom: 14px;
+    display: none;
+  }
+  .alert-box.show { display: block; }
+  .alert-error {
+    background: var(--coral-soft);
+    border: 1px solid #E9B0AC;
+    border-left: 4px solid var(--coral);
+    color: #6B1F1B;
+  }
+  .alert-warn {
+    background: var(--amber-soft);
+    border: 1px solid var(--amber-border);
+    border-left: 4px solid var(--amber);
+    color: #5C3D04;
+  }
+  .alert-info {
+    background: var(--teal-soft);
+    border: 1px solid #A4D5D1;
+    border-left: 4px solid var(--teal);
+    color: #104945;
+  }
+
+  /* Results Area */
+  .results-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 780px) { .kpi-grid { grid-template-columns: 1fr; } }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 15px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0; width: 4px;
+    background: var(--navy);
+  }
+  .kpi-card.bkk::before { background: var(--teal); }
+  .kpi-card.prov::before { background: var(--coral); }
+  .kpi-region {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .kpi-main-val {
+    font-size: 25px;
+    font-weight: 700;
+    color: var(--navy);
+    margin: 5px 0 2px;
+    line-height: 1.2;
+  }
+  .kpi-main-val.pos { color: var(--sage); }
+  .kpi-main-val.neg { color: var(--coral); }
+  .kpi-ci { font-size: 11.5px; color: var(--text-subtle); margin-bottom: 9px; }
+  .kpi-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px 10px;
+    border-top: 1px solid var(--border);
+    padding-top: 9px;
+    font-size: 12px;
+  }
+  .kpi-stat-k { color: var(--text-subtle); font-size: 11px; }
+  .kpi-stat-v { font-weight: 700; color: var(--text); }
+  .delta-pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 5px;
+    margin-left: 3px;
+  }
+  .delta-pill.up { background: var(--sage-soft); color: var(--sage); }
+  .delta-pill.down { background: var(--coral-soft); color: var(--coral); }
+  .delta-pill.flat { background: var(--navy-soft); color: var(--text-muted); }
+
+  /* Revenue strip */
+  .rev-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 780px) { .rev-grid { grid-template-columns: repeat(2, 1fr); } }
+  .rev-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .rev-k { font-size: 11.5px; color: var(--text-muted); }
+  .rev-v { font-size: 17px; font-weight: 700; color: var(--navy); margin-top: 2px; }
+  .rev-sub { font-size: 11px; color: var(--text-subtle); }
+
+  /* Charts */
+  .charts-2col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 900px) { .charts-2col { grid-template-columns: 1fr; } }
+  .svg-wrap {
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+  }
+  .svg-wrap svg { width: 100%; height: auto; display: block; }
+  .legend-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+  .leg-swatch { width: 14px; height: 4px; border-radius: 2px; display: inline-block; }
+  .leg-box { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+  /* Tables */
+  .table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.6px;
+    min-width: 600px;
+  }
+  th {
+    background: var(--navy);
+    color: #fff;
+    font-weight: 600;
+    padding: 9px 10px;
+    text-align: left;
+    white-space: nowrap;
+  }
+  th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tbody tr:nth-child(even) { background: var(--surface-2); }
+  tbody tr.highlight-row { background: var(--teal-soft); font-weight: 600; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  /* Interpretation box */
+  .insight-box {
+    background: linear-gradient(to right, #F0F5FB, #F8FAFC);
+    border: 1px solid #CFDCEB;
+    border-left: 5px solid var(--navy);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13.3px;
+  }
+  .insight-box h4 { margin: 0 0 6px; color: var(--navy); font-size: 14px; }
+  .insight-box ul { margin: 6px 0 0; padding-left: 19px; }
+  .insight-box li { margin-bottom: 4px; }
+
+  /* Tab 2 Individual */
+  .ind-grid {
+    display: grid;
+    grid-template-columns: 400px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 960px) { .ind-grid { grid-template-columns: 1fr; } }
+  .ind-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 480px) { .ind-form-grid { grid-template-columns: 1fr; } }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 12.2px; font-weight: 600; color: var(--text); }
+  .gauge-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 0 14px;
+  }
+  .ind-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    flex: 1;
+    min-width: 240px;
+  }
+
+  /* Tab 3 Scorecard */
+  .score-hero {
+    background: linear-gradient(125deg, #1B365D 0%, #244D6B 100%);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 20px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 20px;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 680px) { .score-hero { grid-template-columns: 1fr; text-align: center; } }
+  .score-big {
+    background: rgba(255,255,255,0.12);
+    border: 2px solid #F5B041;
+    border-radius: 14px;
+    padding: 14px 24px;
+    text-align: center;
+  }
+  .score-big .num { font-size: 38px; font-weight: 700; line-height: 1.1; color: #F7C96B; }
+  .score-big .denom { font-size: 14px; color: #DCE8F4; }
+  .status-chip {
+    display: inline-block;
+    margin-top: 6px;
+    background: #F5B041;
+    color: #2D1E00;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+  .warn-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 900px) { .warn-grid { grid-template-columns: 1fr; } }
+  .warn-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--coral);
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 12.8px;
+  }
+  .warn-card.amber { border-top-color: var(--amber); }
+  .warn-card.navy { border-top-color: var(--navy); }
+  .warn-card h4 { margin: 0 0 6px; font-size: 13.8px; color: var(--navy); }
+  .warn-kpi { font-size: 20px; font-weight: 700; color: var(--coral); margin-bottom: 4px; }
+  .warn-card.amber .warn-kpi { color: var(--amber); }
+  .warn-card.navy .warn-kpi { color: var(--navy); }
+
+  .pass-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--sage-soft);
+    color: var(--sage);
+  }
+  .warn-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--amber-soft);
+    color: var(--amber);
+  }
+  .fail-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--coral-soft);
+    color: var(--coral);
+  }
+
+  /* Tab 4 Docs */
+  .eq-block {
+    background: #F4F7FB;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--teal);
+    border-radius: 9px;
+    padding: 12px 15px;
+    font-family: 'Cambria Math', 'Times New Roman', ui-monospace, serif;
+    font-size: 14.5px;
+    overflow-x: auto;
+    margin: 8px 0 12px;
+    color: #0F2942;
+  }
+  .doc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 900px) { .doc-grid { grid-template-columns: 1fr; } }
+
+  /* Floating SVG Tooltip */
+  #chart-tooltip {
+    position: fixed;
+    pointer-events: none;
+    background: rgba(16, 36, 58, 0.94);
+    color: #fff;
+    padding: 7px 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.4;
+    box-shadow: var(--shadow-md);
+    z-index: 9999;
+    display: none;
+    max-width: 240px;
+  }
+
+  /* Footer */
+  .site-footer {
+    max-width: 1320px;
+    margin: 24px auto 0;
+    padding: 16px;
+    border-top: 1px solid var(--border-strong);
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* Print */
+  @media print {
+    .tabs-wrap, .presets, .btn-stack, .quick-guide, #chart-tooltip { display: none !important; }
+    .tab-panel { display: block !important; page-break-after: always; }
+    .sim-grid { grid-template-columns: 1fr !important; }
+    body { background: #fff; }
+    .card { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div>
+      <div class="badge-row">
+        <span class="badge teal">ECON408 • MVSD V1.0</span>
+        <span class="badge amber">SYNTHETIC DATA ONLY</span>
+        <span class="badge">Client-Side • 0 API Keys</span>
+      </div>
+      <h1>T-POP Concert Pricing &amp; Decentralization Simulator</h1>
+      <p class="subtitle">แบบจำลองจำลองสถานการณ์ (What-if DSS) ผลของราคาบัตรคอนเสิร์ต ค่าใช้จ่ายแฝง และการกระจายการจัดงานภูมิภาคต่อ WTP ความน่าจะเป็นในการซื้อ และส่วนเกินผู้บริโภค (กทม./ปริมณฑล เทียบ ต่างจังหวัด)</p>
+    </div>
+    <div class="author-card">
+      <div class="label">ผู้พัฒนา (Student Developer)</div>
+      <div class="name">สุจิรา วงค์กิติ</div>
+      <div class="meta">รหัสนักศึกษา 671610421</div>
+      <div class="meta">MVSD V1.0 • Primary: CVM + Binary Logit</div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="disclaimer" role="alert">
+    <div class="disclaimer-icon">⚠️</div>
+    <div>
+      <strong>คำชี้แจงด้านความซื่อสัตย์ทางวิชาการ (Synthetic Data Disclaimer):</strong>
+      ตัวเลข พารามิเตอร์ และชุดข้อมูลทั้งหมดที่ฝังอยู่ในเว็บแอปนี้สร้างจาก <strong>ข้อมูลสังเคราะห์ (Synthetic Data, N = 300/สถานการณ์)</strong> เพื่อฝึกฝนและประเมินระเบียบวิธีวิจัย (MVSD V1.0) ในรายวิชา ECON408 เท่านั้น <strong>ไม่ใช่หลักฐานเชิงประจักษ์จริง</strong> และไม่ควรถูกนำไปตีความเชิงสาเหตุหรือใช้อ้างอิงราคาขายจริงในตลาด T-POP
+    </div>
+  </div>
+
+  <nav class="tabs-wrap" role="tablist" aria-label="เมนูหลัก">
+    <button class="tab-btn active" role="tab" data-tab="sim" aria-selected="true">🎛️ จำลองนโยบาย &amp; ราคา</button>
+    <button class="tab-btn" role="tab" data-tab="ind" aria-selected="false">👤 คำนวณรายบุคคล</button>
+    <button class="tab-btn" role="tab" data-tab="score" aria-selected="false">🛡️ Scorecard &amp; คำเตือนอคติ <span class="tab-pill">7.75/10</span></button>
+    <button class="tab-btn" role="tab" data-tab="doc" aria-selected="false">📘 สมการ สมมติฐาน &amp; วิธีใช้</button>
+  </nav>
+
+  <!-- ==================== TAB 1: POLICY SIMULATOR ==================== -->
+  <section id="tab-sim" class="tab-panel active">
+    <div class="quick-guide">
+      <div class="qg-step"><div class="qg-num">1</div><div><strong>เลือกสถานการณ์ตั้งต้น</strong><br>กดปุ่มลัด S1/S2/S3 หรือเลือกชุดข้อมูลและแบบจำลอง (ค่าเริ่มต้น: S1 Ideal + M1 Pooled)</div></div>
+      <div class="qg-step"><div class="qg-num">2</div><div><strong>ปรับราคา &amp; ต้นทุนแฝง</strong><br>เลื่อนสไลเดอร์หรือพิมพ์ตัวเลข เช่น ขึ้นราคาบัตร +20% หรือลดต้นทุนต่างจังหวัด -60%</div></div>
+      <div class="qg-step"><div class="qg-num">3</div><div><strong>กดคำนวณ &amp; เปรียบเทียบ</strong><br>ระบบคำนวณ E[WTP+], ΔE[CS], 95% Krinsky-Robb CI และบันทึกเทียบได้สูงสุด 3 กรณี</div></div>
+    </div>
+
+    <div class="sim-grid">
+      <!-- INPUT PANEL -->
+      <aside class="card" aria-label="แผงกำหนดตัวแปรนำเข้า">
+        <h2 class="card-title">ตัวแปรและสถานการณ์สมมติ</h2>
+        <p class="card-sub">คลิกปุ่มลัดเพื่อเรียกดูกรณีในรายงานวิจัย หรือปรับค่าเองได้อิสระ</p>
+
+        <div class="presets" id="preset-buttons">
+          <button class="preset-btn active" data-preset="baseline">Baseline (3,000฿)</button>
+          <button class="preset-btn" data-preset="s1">S1: บัตร +20%</button>
+          <button class="preset-btn" data-preset="s2">S2: แฝง +25%</button>
+          <button class="preset-btn" data-preset="s3a">S3a: ตจว. -50%</button>
+          <button class="preset-btn" data-preset="s3b">S3b: ตจว. -60%</button>
+          <button class="preset-btn" data-preset="s3c">S3c: ตจว. -70%</button>
+        </div>
+
+        <div id="sim-error-box" class="alert-box alert-error" role="alert"></div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label">
+            <label for="inp-scenario">ชุดข้อมูลสังเคราะห์ (DGP Scenario)</label>
+            <span class="ctrl-tag">MVSD</span>
+          </div>
+          <select id="inp-scenario" class="ctrl-select">
+            <option value="S1_Ideal">S1_Ideal — อุดมคติ (ตรงสมมติฐาน Logit, N=300)</option>
+            <option value="S2_Realistic">S2_Realistic — สมจริง (มี Loss Aversion + Sₘ, N=297)</option>
+            <option value="S3_Adverse">S3_Adverse — ท้าทาย (Student-t + Zero-WTP ~20%, N=286)</option>
+          </select>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label">
+            <label for="inp-model">แบบจำลองเศรษฐมิติ</label>
+            <span class="ctrl-tag">Ch.2 / Ch.3</span>
+          </div>
+          <select id="inp-model" class="ctrl-select">
+            <option value="M1_Pooled">M1_Pooled — Binary Logit (Ch.3 Option 1 หลัก)</option>
+            <option value="M3_Integrated">M3_Integrated — Eq. 2.29 (รวม Loss Aversion &amp; Sₘ)</option>
+          </select>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label">
+            <label for="inp-b0">ราคาบัตรฐาน B₀ (บาท/ใบ)</label>
+            <span class="ctrl-tag">Default 3,000</span>
+          </div>
+          <div class="ctrl-row">
+            <input type="range" id="rng-b0" min="1000" max="8000" step="100" value="3000">
+            <input type="number" id="inp-b0" value="3000" step="100">
+          </div>
+          <div class="ctrl-hint">ช่วงขอบเขตข้อมูลสังเคราะห์: 1,500–6,500 บาท (รับค่า 1,000–8,000 บาท)</div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label">
+            <label for="inp-bidpct">การปรับราคาบัตร (% Shock)</label>
+            <span id="lbl-b1-price" style="color:var(--navy);font-weight:700;">B₁ = 3,000 ฿</span>
+          </div>
+          <div class="ctrl-row">
+            <input type="range" id="rng-bidpct" min="-50" max="100" step="1" value="0">
+            <input type="number" id="inp-bidpct" value="0" step="1">
+          </div>
+          <div class="ctrl-hint">บวก = ขึ้นราคา (เช่น +20%), ลบ = ลดราคา (ขอบเขต -50% ถึง +100%)</div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label">
+            <label for="inp-impbkk">ค่าใช้จ่ายแฝง กทม./ปริมณฑล (%)</label>
+          </div>
+          <div class="ctrl-row">
+            <input type="range" id="rng-impbkk" min="-80" max="100" step="5" value="0">
+            <input type="number" id="inp-impbkk" value="0" step="1">
+          </div>
+          <div class="ctrl-hint">รวมค่าเดินทาง + ที่พัก + ค่าเสียโอกาสเวลา (ขอบเขต -80% ถึง +100%)</div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label">
+            <label for="inp-impprov">ค่าใช้จ่ายแฝง ต่างจังหวัด (%)</label>
+            <span class="ctrl-tag">Regional Tour</span>
+          </div>
+          <div class="ctrl-row">
+            <input type="range" id="rng-impprov" min="-90" max="100" step="5" value="0">
+            <input type="number" id="inp-impprov" value="0" step="1">
+          </div>
+          <div class="ctrl-hint">ค่าลบ = กระจายคอนเสิร์ตไปภูมิภาค เช่น -60% (ขอบเขต -90% ถึง +100%)</div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label">
+            <label for="inp-sub">ส่วนลด/เงินอุดหนุนคงที่ (บาท/ใบ)</label>
+            <span class="ctrl-tag extra">สมมติฐานเสริม</span>
+          </div>
+          <div class="ctrl-row">
+            <input type="range" id="rng-sub" min="0" max="2000" step="50" value="0">
+            <input type="number" id="inp-sub" value="0" step="50">
+          </div>
+          <div class="ctrl-hint">หักออกจากราคาบัตรที่ผู้ซื้อจ่ายจริง B_eff = max(50, B₁ − ส่วนลด)</div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label">
+            <span>ขนาดกลุ่มเป้าหมายจำลอง (คน/กลุ่ม)</span>
+            <span class="ctrl-tag extra">สมมติฐานเสริม</span>
+          </div>
+          <div class="two-col-mini">
+            <div class="field">
+              <label for="inp-nbkk" style="font-size:11.5px;">กทม./ปริมณฑล</label>
+              <input type="number" id="inp-nbkk" class="ind-input" value="5000" step="500">
+            </div>
+            <div class="field">
+              <label for="inp-nprov" style="font-size:11.5px;">ต่างจังหวัด</label>
+              <input type="number" id="inp-nprov" class="ind-input" value="5000" step="500">
+            </div>
+          </div>
+          <div class="ctrl-hint">ใช้คำนวณยอดขายบัตรและรายได้รวมสมมติเท่านั้น (รับค่า 100–500,000 คน)</div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label">
+            <span>Krinsky-Robb Bootstrap (95% CI)</span>
+            <span class="ctrl-tag">Reproducible</span>
+          </div>
+          <div class="two-col-mini">
+            <div class="field">
+              <label for="inp-draws" style="font-size:11.5px;">จำนวนรอบ (R)</label>
+              <select id="inp-draws" class="ctrl-select">
+                <option value="200">200 รอบ (เร็ว)</option>
+                <option value="500">500 รอบ</option>
+                <option value="1000" selected>1,000 รอบ (ตาม Ch.3)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="inp-seed" style="font-size:11.5px;">Random Seed</label>
+              <input type="number" id="inp-seed" class="ind-input" value="20260601">
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-stack">
+          <button id="btn-run" class="btn btn-primary" type="button">▶ คำนวณและอัปเดตผลจำลอง</button>
+          <div class="btn-row">
+            <button id="btn-reset" class="btn btn-secondary" type="button">↺ คืนค่าเริ่มต้น</button>
+            <button id="btn-pin" class="btn btn-teal" type="button">📌 บันทึกเทียบ (<span id="pin-count">0</span>/3)</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RESULTS DASHBOARD -->
+      <div class="results-col" id="results-anchor">
+        <div id="sim-warn-box" class="alert-box alert-warn"></div>
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid" id="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-region"><span>ภาพรวม (Overall)</span><span id="kpi-ov-n">N=300</span></div>
+            <div class="kpi-main-val" id="kpi-ov-dcs">0 ฿</div>
+            <div class="kpi-ci" id="kpi-ov-ci">ΔE[CS] vs Baseline | 95% CI: —</div>
+            <div class="kpi-stats">
+              <div><div class="kpi-stat-k">Mean E[WTP+]</div><div class="kpi-stat-v" id="kpi-ov-wtp">—</div></div>
+              <div><div class="kpi-stat-k">Q_sim (โอกาสซื้อ)</div><div class="kpi-stat-v" id="kpi-ov-q">—</div></div>
+              <div><div class="kpi-stat-k">E[CS] ณ ราคาจำลอง</div><div class="kpi-stat-v" id="kpi-ov-cs">—</div></div>
+              <div><div class="kpi-stat-k">ความยืดหยุ่น ε_B | ε_C</div><div class="kpi-stat-v" id="kpi-ov-elas">—</div></div>
+            </div>
+          </div>
+
+          <div class="kpi-card bkk">
+            <div class="kpi-region"><span>กทม./ปริมณฑล (BKK)</span><span id="kpi-bkk-n">N=150</span></div>
+            <div class="kpi-main-val" id="kpi-bkk-dcs">0 ฿</div>
+            <div class="kpi-ci" id="kpi-bkk-ci">ΔE[CS] vs Baseline | 95% CI: —</div>
+            <div class="kpi-stats">
+              <div><div class="kpi-stat-k">Mean E[WTP+]</div><div class="kpi-stat-v" id="kpi-bkk-wtp">—</div></div>
+              <div><div class="kpi-stat-k">Q_sim (โอกาสซื้อ)</div><div class="kpi-stat-v" id="kpi-bkk-q">—</div></div>
+              <div><div class="kpi-stat-k">E[CS] ณ ราคาจำลอง</div><div class="kpi-stat-v" id="kpi-bkk-cs">—</div></div>
+              <div><div class="kpi-stat-k">ความยืดหยุ่น ε_B | ε_C</div><div class="kpi-stat-v" id="kpi-bkk-elas">—</div></div>
+            </div>
+          </div>
+
+          <div class="kpi-card prov">
+            <div class="kpi-region"><span>ต่างจังหวัด (Prov)</span><span id="kpi-prov-n">N=150</span></div>
+            <div class="kpi-main-val" id="kpi-prov-dcs">0 ฿</div>
+            <div class="kpi-ci" id="kpi-prov-ci">ΔE[CS] vs Baseline | 95% CI: —</div>
+            <div class="kpi-stats">
+              <div><div class="kpi-stat-k">Mean E[WTP+]</div><div class="kpi-stat-v" id="kpi-prov-wtp">—</div></div>
+              <div><div class="kpi-stat-k">Q_sim (โอกาสซื้อ)</div><div class="kpi-stat-v" id="kpi-prov-q">—</div></div>
+              <div><div class="kpi-stat-k">E[CS] ณ ราคาจำลอง</div><div class="kpi-stat-v" id="kpi-prov-cs">—</div></div>
+              <div><div class="kpi-stat-k">ความยืดหยุ่น ε_B | ε_C</div><div class="kpi-stat-v" id="kpi-prov-elas">—</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aggregate Market Simulation Strip -->
+        <div class="card">
+          <h3 class="card-title">
+            <span>ผลกระทบเชิงปริมาณระดับตลาดจำลอง (สมมติฐานขนาดตลาดเสริม)</span>
+            <span class="ctrl-tag extra" id="kr-meta-badge">KR Valid: 1,000 / 1,000</span>
+          </h3>
+          <div class="rev-grid">
+            <div class="rev-box"><div class="rev-k">บัตรคาดว่าขายได้ (รวม)</div><div class="rev-v" id="rev-tickets">—</div><div class="rev-sub" id="rev-tickets-sub">เทียบฐาน</div></div>
+            <div class="rev-box"><div class="rev-k">รายได้ค่าบัตรสุทธิสมมติ</div><div class="rev-v" id="rev-gross">—</div><div class="rev-sub" id="rev-gross-sub">หลังหักส่วนลด/ใบ</div></div>
+            <div class="rev-box"><div class="rev-k">สัดส่วนผู้ซื้อต่างจังหวัด</div><div class="rev-v" id="rev-share">—</div><div class="rev-sub" id="rev-share-sub">ของยอดขายรวม</div></div>
+            <div class="rev-box"><div class="rev-k">ΔCS รวมระดับตลาดจำลอง</div><div class="rev-v" id="rev-totcs">—</div><div class="rev-sub" id="rev-totcs-sub">ล้านบาท/รอบ</div></div>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="charts-2col">
+          <div class="card">
+            <h3 class="card-title">เส้นอุปสงค์/ความน่าจะเป็นการซื้อ P(Yes | B)</h3>
+            <p class="card-sub">เปรียบเทียบ กทม. vs ต่างจังหวัดฐาน vs ต่างจังหวัดหลังปรับค่าใช้จ่ายแฝง</p>
+            <div class="svg-wrap" id="chart-survival"></div>
+            <div class="legend-inline">
+              <span class="leg-item"><span class="leg-swatch" style="background:var(--navy)"></span>BKK ฐาน</span>
+              <span class="leg-item"><span class="leg-swatch" style="background:var(--coral)"></span>Prov ฐาน</span>
+              <span class="leg-item"><span class="leg-swatch" style="background:var(--teal);border-top:2px dashed var(--teal);height:0"></span>Prov จำลอง</span>
+              <span class="leg-item"><span class="leg-swatch" style="background:var(--amber)"></span>B_eff ปัจจุบัน</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">องค์ประกอบต้นทุนแฝง (Becker Full-Price Model)</h3>
+            <p class="card-sub">ค่าเดินทาง + ค่าที่พัก + ค่าเสียโอกาสเวลา (w·T) เฉลี่ยต่อทริปคอนเสิร์ต</p>
+            <div class="svg-wrap" id="chart-costs"></div>
+            <div class="legend-inline">
+              <span class="leg-item"><span class="leg-box" style="background:var(--navy)"></span>ค่าเดินทาง</span>
+              <span class="leg-item"><span class="leg-box" style="background:var(--teal)"></span>ค่าที่พัก</span>
+              <span class="leg-item"><span class="leg-box" style="background:var(--amber)"></span>ค่าเสียโอกาสเวลา</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ΔE[CS] Bar Chart -->
+        <div class="card">
+          <h3 class="card-title">
+            <span>เปรียบเทียบ ΔE[Consumer Surplus] พร้อมช่วงความเชื่อมั่น 95% (Krinsky-Robb CI)</span>
+            <span style="font-size:11.5px;font-weight:500;color:var(--text-muted);">หน่วย: บาท/คน/คอนเสิร์ต</span>
+          </h3>
+          <p class="card-sub">เปรียบเทียบกรณีมาตรฐาน S1–S3c เทียบกับสถานการณ์ Custom ปัจจุบันของคุณ</p>
+          <div class="svg-wrap" id="chart-dcs"></div>
+          <div class="legend-inline">
+            <span class="leg-item"><span class="leg-box" style="background:var(--navy)"></span>กทม./ปริมณฑล (BKK)</span>
+            <span class="leg-item"><span class="leg-box" style="background:var(--coral)"></span>ต่างจังหวัด (Provincial)</span>
+            <span class="leg-item"><span style="font-size:11.5px;">╿ ขีด error bar = 95% KR CI</span></span>
+          </div>
+        </div>
+
+        <!-- Scenario Comparison Table -->
+        <div class="card">
+          <h3 class="card-title">
+            <span>ตารางเปรียบเทียบสถานการณ์ (Scenario Comparison Matrix)</span>
+            <div class="btn-row">
+              <button id="btn-clear-pins" class="btn btn-secondary btn-sm" type="button">ล้างกรณีที่บันทึก</button>
+              <button id="btn-export-csv" class="btn btn-teal btn-sm" type="button">⬇ ดาวน์โหลด CSV</button>
+            </div>
+          </h3>
+          <p class="card-sub">อิงชุดข้อมูลและแบบจำลองที่เลือกอยู่ในขณะนี้ (กรณีที่คุณบันทึกจะถูกเน้นสีฟ้าเขียว)</p>
+          <div class="table-scroll">
+            <table id="tbl-compare">
+              <thead>
+                <tr>
+                  <th>สถานการณ์</th>
+                  <th class="num">B_eff (฿)</th>
+                  <th class="num">Δแฝง BKK / Prov</th>
+                  <th class="num">Q_sim BKK (%)</th>
+                  <th class="num">Q_sim Prov (%)</th>
+                  <th class="num">ΔE[CS] BKK (฿)</th>
+                  <th class="num">ΔE[CS] Prov (฿)</th>
+                  <th class="num">ΔE[CS] รวม (฿)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Automatic Interpretation -->
+        <div class="insight-box" id="insight-box"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: INDIVIDUAL CALCULATOR ==================== -->
+  <section id="tab-ind" class="tab-panel">
+    <div class="ind-grid">
+      <div class="card">
+        <h2 class="card-title">คำนวณความน่าจะเป็นรายบุคคล (Fan Check)</h2>
+        <p class="card-sub">ลองกรอกโปรไฟล์ของคุณเองเพื่อดูค่าพยากรณ์จากแบบจำลองสังเคราะห์ (สนุกและเข้าใจง่ายสำหรับการทดสอบโดยเพื่อนนักศึกษา)</p>
+
+        <div class="ind-form-grid">
+          <div class="field" style="grid-column:1 / -1;">
+            <label for="ind-sc-model">เลือกแบบจำลองอ้างอิง</label>
+            <select id="ind-sc-model" class="ctrl-select">
+              <option value="S1_Ideal|M1_Pooled">S1_Ideal • M1_Pooled (Ch.3 Primary)</option>
+              <option value="S2_Realistic|M3_Integrated">S2_Realistic • M3_Integrated (Loss Aversion + Sₘ)</option>
+              <option value="S2_Realistic|M1_Pooled">S2_Realistic • M1_Pooled</option>
+              <option value="S3_Adverse|M1_Pooled">S3_Adverse • M1_Pooled</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ind-region">ภูมิลำเนา</label>
+            <select id="ind-region" class="ctrl-select">
+              <option value="0">กทม./ปริมณฑล (0)</option>
+              <option value="1" selected>ต่างจังหวัด (1)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ind-price">ราคาบัตรที่สนใจ (฿)</label>
+            <input type="number" id="ind-price" class="ind-input" value="3000" min="500" max="15000" step="100">
+          </div>
+          <div class="field">
+            <label for="ind-travel">ค่าเดินทางไป-กลับ (฿)</label>
+            <input type="number" id="ind-travel" class="ind-input" value="1800" min="0" max="20000" step="100">
+          </div>
+          <div class="field">
+            <label for="ind-accom">ค่าที่พัก (฿)</label>
+            <input type="number" id="ind-accom" class="ind-input" value="900" min="0" max="15000" step="100">
+          </div>
+          <div class="field">
+            <label for="ind-time">ค่าเสียโอกาสเวลา (฿)</label>
+            <input type="number" id="ind-time" class="ind-input" value="1000" min="0" max="10000" step="100">
+          </div>
+          <div class="field">
+            <label for="ind-income">รายได้/เดือน (฿)</label>
+            <input type="number" id="ind-income" class="ind-input" value="15000" min="1000" max="200000" step="1000">
+          </div>
+          <div class="field">
+            <label for="ind-age">อายุ (ปี)</label>
+            <input type="number" id="ind-age" class="ind-input" value="21" min="18" max="75">
+          </div>
+          <div class="field">
+            <label for="ind-edu">ระดับการศึกษา</label>
+            <select id="ind-edu" class="ctrl-select">
+              <option value="1">มัธยม/ปวช. (1)</option>
+              <option value="2" selected>ปริญญาตรี (2)</option>
+              <option value="3">สูงกว่า ป.ตรี (3)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ind-mp">จุดประสงค์การเดินทาง</label>
+            <select id="ind-mp" class="ctrl-select">
+              <option value="0" selected>ไปดูคอนเสิร์ตอย่างเดียว (0)</option>
+              <option value="1">เที่ยว/ทำธุระหลายอย่าง (1)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ind-sm">ระดับความผูกพัน Sₘ (1–5)</label>
+            <input type="number" id="ind-sm" class="ind-input" value="3.5" min="1" max="5" step="0.1">
+          </div>
+          <div class="field" style="grid-column:1 / -1;">
+            <label for="ind-ref">ราคาอ้างอิงในใจ RefPrice (฿) <span style="font-weight:400;color:var(--text-subtle);">(ใช้เมื่อเลือก M3)</span></label>
+            <input type="number" id="ind-ref" class="ind-input" value="2800" min="500" max="10000" step="100">
+          </div>
+        </div>
+        <div id="ind-err" class="alert-box alert-error" style="margin-top:10px;"></div>
+        <div class="btn-stack">
+          <button id="btn-ind-calc" class="btn btn-primary" type="button">คำนวณผลลัพธ์ของฉัน</button>
+          <div class="btn-row">
+            <button id="btn-ind-bkk" class="btn btn-secondary btn-sm" type="button">ใช้ค่าเฉลี่ย กทม.</button>
+            <button id="btn-ind-prov" class="btn btn-secondary btn-sm" type="button">ใช้ค่าเฉลี่ย ตจว.</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">ผลการพยากรณ์สำหรับโปรไฟล์นี้</h2>
+        <p class="card-sub">เปรียบเทียบราคาเต็มที่จ่ายจริง (Full Price) กับความเต็มใจจ่ายคาดหมายจากแบบจำลอง</p>
+        <div class="gauge-box">
+          <div id="ind-gauge" style="width:210px;"></div>
+          <div class="ind-metrics">
+            <div class="rev-box"><div class="rev-k">ค่าใช้จ่ายแฝงรวม C_imp</div><div class="rev-v" id="ind-out-imp">—</div><div class="rev-sub">เดินทาง+ที่พัก+เวลา</div></div>
+            <div class="rev-box"><div class="rev-k">ราคาเต็มจริง Full Price</div><div class="rev-v" id="ind-out-full">—</div><div class="rev-sub">ราคาบัตร + ต้นทุนแฝง</div></div>
+            <div class="rev-box"><div class="rev-k">E[WTP+] ราคาบัตรคาดหมาย</div><div class="rev-v" id="ind-out-wtp">—</div><div class="rev-sub" id="ind-out-wtp-cmp">เทียบกลุ่มเดียวกัน</div></div>
+            <div class="rev-box"><div class="rev-k">ส่วนเกินผู้บริโภค E[CS]</div><div class="rev-v" id="ind-out-cs">—</div><div class="rev-sub">ณ ราคาบัตรที่กรอก</div></div>
+          </div>
+        </div>
+        <div id="ind-insight" class="insight-box"></div>
+        <div class="alert-box alert-info show" style="margin-top:12px;">
+          <strong>ข้อควรทราบ:</strong> การคำนวณนี้เป็นการแทนค่าโปรไฟล์ลงในสมการสังเคราะห์ (Non-empirical) เพื่อแสดงกลไกของแบบจำลอง Becker Full-Price และ CVM Binary Logit เท่านั้น ไม่ใช่คำแนะนำทางการเงินหรือการพยากรณ์พฤติกรรมบุคคลจริง
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: SCORECARD & WARNINGS ==================== -->
+  <section id="tab-score" class="tab-panel">
+    <div class="score-hero">
+      <div class="score-big">
+        <div class="num">7.75</div>
+        <div class="denom">จากคะแนนเต็ม 10.00</div>
+        <div class="status-chip">CONDITIONAL PASS</div>
+      </div>
+      <div>
+        <h2 style="margin:0 0 6px;font-size:21px;">ผลประเมินระเบียบวิธีวิจัย MVSD V1.0 (Step 7)</h2>
+        <p style="margin:0;color:#DCE8F4;font-size:13.5px;">แบบจำลองหลัก <strong>Single-bounded CVM + Binary Logit (Ch.3 Option 1)</strong> ผ่านเกณฑ์การทดสอบโปรแกรม <strong>8/8 Unit Tests PASS</strong> (ความคลาดเคลื่อนการอินทิเกรตเชิงวิเคราะห์ 1.36×10⁻¹² บาท) และไม่พบ Data Leakage ของคอลัมน์ <code>_GT_</code> แต่ได้คะแนน <strong>Robustness = 4.5/10</strong> จึงแนะนำให้เก็บข้อมูลจริงพร้อมตัวแปรเสริมและแบบจำลองสำรอง</p>
+        <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;">
+          <span class="badge">Unit Tests: 8 / 8 PASS</span>
+          <span class="badge">Monte Carlo: S=200 × 3 = 600 ชุด</span>
+          <span class="badge">Critical Failure: NO</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="warn-grid">
+      <div class="warn-card amber">
+        <h4>⚠️ คำเตือน S2: อคติ OVB &amp; Loss Aversion</h4>
+        <div class="warn-kpi">β₁ Rel. Bias: +45.6%</div>
+        <p style="margin:0;color:var(--text-muted);">เมื่อแบบจำลอง M1_Pooled ตัด <code>Fandom_Sm</code> และ <code>Loss Aversion (β₃)</code> ออกในสถานการณ์สมจริง ความชันราคา β₁ สูงเกินจริง (True 0.78 → Est 1.14, 95% CI Coverage เหลือ <strong>16.0%</strong>) และ β₂ ต่ำกว่าจริง -25.7% (Cov 81.0%) แม้ E[WTP+] ยังคลาดเคลื่อนเพียง +7.2% ถึง +7.3%</p>
+      </div>
+      <div class="warn-card">
+        <h4>🚨 คำเตือน S3: Zero-WTP Spike &amp; Endogeneity</h4>
+        <div class="warn-kpi">Zero-WTP: 19.6% (Prov 25.5%)</div>
+        <p style="margin:0;color:var(--text-muted);">ในสถานการณ์ท้าทาย (Student-t df=3, ตัวแปรแฝงตกหล่น/เอนโดเจไนตี) β₂ ของ M1 เกิดอคติลดทอน <strong>-54.1%</strong> (Cov 39.0%) และ ΔE[CS] ลดต้นทุนภูมิภาค -60% มีอคติ <strong>-17.2%</strong> ส่วน Spike MLE ทำนายสัดส่วน Zero-WTP ได้ 17.4% (ต่างจังหวัด 24.7%)</p>
+      </div>
+      <div class="warn-card navy">
+        <h4>📊 คำเตือนสหสัมพันธ์ &amp; KR Draws (M3)</h4>
+        <div class="warn-kpi">Max VIF: 9.06–9.47 (M3)</div>
+        <p style="margin:0;color:var(--text-muted);">ตัวแปร Interaction <code>bid_c_x_reg</code> และ <code>loss_k</code> ทำให้ VIF ใน M3 สูงขึ้น (เทียบกับ M1 ที่ VIF = 3.53–4.79) และใน S3_Adverse มีถึง <strong>192 / 1,000 รอบ</strong> ใน Krinsky-Robb ที่ได้ β₁ ≤ 0 จึงต้องกรองทิ้งและตรวจความเสถียรของช่วงเชื่อมั่นเสมอ</p>
+      </div>
+    </div>
+
+    <div class="charts-2col" style="margin-bottom:16px;">
+      <div class="card">
+        <h3 class="card-title">คะแนนการประเมิน 6 มิติ (Equal Weight 1/6)</h3>
+        <p class="card-sub">เส้นประเขียว = เกณฑ์ PASS (8.0) • เส้นประแดง = เกณฑ์ CONDITIONAL PASS (6.0)</p>
+        <div class="svg-wrap" id="chart-scorecard"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">เปรียบเทียบ E[WTP+] ข้ามแบบจำลอง (THB/คน)</h3>
+        <p class="card-sub">M1 Logit vs M3 Integrated vs Turnbull PAVA (Lower Bound) vs Spike MLE</p>
+        <div style="margin-bottom:8px;">
+          <select id="bench-sc-filter" class="ctrl-select" style="max-width:240px;">
+            <option value="S1_Ideal">S1_Ideal (ไม่มี Spike)</option>
+            <option value="S2_Realistic">S2_Realistic (Zero-WTP 2.4%)</option>
+            <option value="S3_Adverse" selected>S3_Adverse (Zero-WTP 19.6%)</option>
+          </select>
+        </div>
+        <div class="svg-wrap" id="chart-benchmarks"></div>
+        <div class="legend-inline">
+          <span class="leg-item"><span class="leg-box" style="background:var(--navy)"></span>M1 Logit</span>
+          <span class="leg-item"><span class="leg-box" style="background:var(--teal)"></span>M3 Integrated</span>
+          <span class="leg-item"><span class="leg-box" style="background:var(--amber)"></span>Turnbull LB</span>
+          <span class="leg-item"><span class="leg-box" style="background:var(--coral)"></span>Spike MLE</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <h3 class="card-title">
+        <span>สรุปผลการทดลอง Monte Carlo (S = 200 รอบต่อสถานการณ์)</span>
+        <select id="mc-sc-filter" class="ctrl-select" style="max-width:210px;">
+          <option value="ALL">แสดงทุกสถานการณ์</option>
+          <option value="S1_Ideal">S1_Ideal</option>
+          <option value="S2_Realistic">S2_Realistic</option>
+          <option value="S3_Adverse">S3_Adverse</option>
+        </select>
+      </h3>
+      <p class="card-sub">จากไฟล์ <code>Results_Summary_2.xlsx</code> (แผ่น MonteCarlo_Summary) — เขียว = Rel. Bias อยู่ใน ±10%, เหลือง = 10–20%, แดง = เกิน ±20%</p>
+      <div class="table-scroll">
+        <table id="tbl-mc">
+          <thead>
+            <tr>
+              <th>Scenario</th>
+              <th>Model</th>
+              <th>Metric</th>
+              <th class="num">Valid</th>
+              <th class="num">True Mean</th>
+              <th class="num">Est. Mean</th>
+              <th class="num">Rel. Bias (%)</th>
+              <th class="num">RMSE</th>
+              <th class="num">95% CI Cov.</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="doc-grid">
+      <div class="card">
+        <h3 class="card-title">รายละเอียดคะแนน 6 มิติ &amp; หลักฐาน</h3>
+        <div class="table-scroll">
+          <table id="tbl-score">
+            <thead>
+              <tr><th>มิติ</th><th class="num">คะแนน</th><th>หลักฐานสำคัญ</th><th>สาเหตุหลัก</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Automated Program Verification (8/8 Unit Tests)</h3>
+        <div class="table-scroll">
+          <table id="tbl-ut">
+            <thead>
+              <tr><th>ID</th><th>รายการตรวจสอบ</th><th>ผลลัพธ์</th><th>สถานะ</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="insight-box" style="margin-top:14px;">
+          <h4>ข้อเสนอแนะก่อนลงพื้นที่เก็บข้อมูลจริง (Pre-Survey Action Plan)</h4>
+          <ul>
+            <li><strong>เพิ่มคำถามคัดกรอง Zero-WTP</strong> (รองรับ Spike Model ตาม Ch.3 Opt.3) เพื่อกันอคติจากกลุ่มที่ไม่สนใจเลย (~20% ใน S3)</li>
+            <li><strong>เก็บตัวแปร <code>Fandom_Sm</code> และ <code>RefPrice</code></strong> ในแบบสอบถามจริง พร้อมทดสอบ Wald test ของ Loss Aversion (β₃=0)</li>
+            <li><strong>รวมคำถาม Certainty Scale (1–10)</strong> เพื่อกรอง Hypothetical Bias (R1_Certainty ≥ 8) และเพิ่มขนาดตัวอย่างภูมิภาคเพื่อให้ EPV ≥ 10</li>
+            <li><strong>เก็บข้อมูลต้นทุนคงที่ฝั่งผู้จัด (F_reg)</strong> เพื่อต่อยอดการวิเคราะห์จุดคุ้มทุนการจัดทัวร์ภูมิภาค (สมการ 2.20)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: EQUATIONS, ASSUMPTIONS & GUIDE ==================== -->
+  <section id="tab-doc" class="tab-panel">
+    <div class="doc-grid" style="margin-bottom:16px;">
+      <div class="card">
+        <h2 class="card-title">สมการหลักของแบบจำลอง (Computational Model)</h2>
+        <p class="card-sub">ตรงกับไฟล์ <code>03_Research_Analysis_patched_2.py</code> ทุกประการ (หน่วยเงินใน MLE หาร 1,000 บาทเพื่อความเสถียรเชิงตัวเลข)</p>
+
+        <strong>1. แบบจำลองหลัก M1_Pooled (Single-bounded CVM + Binary Logit, Ch.3 Opt.1)</strong>
+        <div class="eq-block">
+          P(Yes<sub>i</sub> | B<sub>i</sub>, C<sub>i</sub>, X<sub>i</sub>) = Λ(α₀ − β₁·B<sub>k,i</sub> − β₂·C<sub>k,i</sub> + γ₁·Y<sub>k,i</sub> + γ₂·Age<sub>i</sub> + γ₃·Edu<sub>i</sub> + γ₄·MP<sub>i</sub> + γ₅·Region<sub>i</sub>)
+        </div>
+        <p style="font-size:12.5px;color:var(--text-muted);margin-top:0;">โดย Λ(z) = 1 / (1 + e<sup>−z</sup>), ค่าสัมประสิทธิ์ของ <code>bid_k</code> คือ −β₁ และ <code>imp_k</code> คือ −β₂ (ค่าติดลบหมายถึง β₁, β₂ &gt; 0)</p>
+
+        <strong>2. แบบจำลองบูรณาการ M3_Integrated (Ch.2 Eq. 2.29 — Loss Aversion &amp; Fandom)</strong>
+        <div class="eq-block">
+          V<sub>i</sub> = α₀ − (β₁ + δ·Region<sub>i</sub>)·B<sub>k,i</sub> − β₂·C<sub>k,i</sub> − β₃·max(0, B<sub>k,i</sub> − P<sub>ref,k,i</sub>) + γ<sub>inc</sub>·Y<sub>k,i</sub> + γ<sub>Sm</sub>·S<sub>m,i</sub> + γ<sub>reg</sub>·Region<sub>i</sub>
+        </div>
+        <p style="font-size:12.5px;color:var(--text-muted);margin-top:0;">ในการประมาณค่าจริงใช้ Mean-centered Interaction <code>(bid_k − mean(bid_k)) × Region</code> เพื่อคงความหมายของค่า β₁ ในกลุ่ม กทม.</p>
+
+        <strong>3. E[WTP+], ส่วนเกินผู้บริโภค E[CS] และ Loss-Aversion Piecewise Integral</strong>
+        <div class="eq-block">
+          เมื่อ β₃ = 0 (Small &amp; Rosen, 1981):  E[CS<sub>i</sub>(B)] = (1000 / β₁) · ln(1 + exp(η<sub>i</sub> − β₁·B<sub>k</sub>))<br>
+          เมื่อ B = 0:  E[WTP<sub>i</sub>+] = (1000 / β₁) · ln(1 + exp(η<sub>i</sub>))<br>
+          เมื่อ β₃ ≠ 0 (Exact Piecewise):  อินทิเกรตแยกช่วง [B, P<sub>ref</sub>] ด้วยความชัน β₁ และช่วง [P<sub>ref</sub>, ∞) ด้วยความชัน (β₁ + β₃)
+        </div>
+
+        <strong>4. ความยืดหยุ่นมวลรวม (Aggregate Elasticities) &amp; Krinsky-Robb CI</strong>
+        <div class="eq-block">
+          ε<sub>B</sub> = [Σ (−β<sub>eff,i</sub> · P<sub>i</sub>(1−P<sub>i</sub>) · B<sub>0,k</sub>)] / Σ P<sub>i</sub>, &nbsp; ε<sub>C</sub> = [Σ (−β₂ · P<sub>i</sub>(1−P<sub>i</sub>) · C<sub>k,i</sub>)] / Σ P<sub>i</sub><br>
+          Krinsky-Robb: สุ่ม θ<sup>(r)</sup> ~ N(θ̂, Σ̂) ด้วย Cholesky Decomposition + Mulberry32 PRNG (Seed คงที่) แล้วคัดกรองเฉพาะรอบที่ β₁ &gt; 0
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">จำแนกที่มาของข้อมูลและสมมติฐาน</h2>
+        <p class="card-sub">แยกให้ชัดเจนระหว่างผลที่ได้จากไฟล์วิจัยกับสมมติฐานจำลองเพิ่มเติม</p>
+        <div class="table-scroll">
+          <table style="min-width:460px;">
+            <thead><tr><th>รายการ</th><th>ที่มา / สถานะ</th><th>ขอบเขต / หมายเหตุ</th></tr></thead>
+            <tbody>
+              <tr><td>ค่าสัมประสิทธิ์ &amp; Covariance Matrix (M1, M3)</td><td><span class="pass-badge">จากงานวิจัย</span></td><td>ประมาณตรงจากข้อมูลสังเคราะห์ S1–S3 (0.0000฿ diff vs Excel)</td></tr>
+              <tr><td>ชุดคุณลักษณะตัวอย่าง (N=300/297/286)</td><td><span class="pass-badge">จากงานวิจัย</span></td><td>ข้อมูลสังเคราะห์ 100% ลบ <code>_GT_*</code> และไม่มีข้อมูลส่วนบุคคลจริง</td></tr>
+              <tr><td>ผล MVSD 7.75/10, MC S=200×3, Turnbull, Spike</td><td><span class="pass-badge">จากงานวิจัย</span></td><td>จาก <code>Results_Summary_2.xlsx</code> และ <code>Validation_Report.xlsx</code></td></tr>
+              <tr><td>ราคาฐาน B₀ = 3,000฿ &amp; Shock S1–S3c</td><td><span class="pass-badge">จากงานวิจัย</span></td><td>ตรงกับ PROPOSAL Ch.2–3 และ <code>03_Research_Analysis_patched_2.py</code></td></tr>
+              <tr><td>ส่วนลด/เงินอุดหนุนคงที่ (บาท/ใบ)</td><td><span class="warn-badge">สมมติฐานเสริม</span></td><td>เพื่อจำลองนโยบายคูปอง/ส่วนลดบัตรเพิ่มเติม (ค่าเริ่มต้น = 0฿)</td></tr>
+              <tr><td>ขนาดตลาดจำลอง (5,000 คน/กลุ่ม)</td><td><span class="warn-badge">สมมติฐานเสริม</span></td><td>เพื่อแปลงโอกาสซื้อเป็นยอดบัตร/รายได้สมมติ (ไม่รวมต้นทุนจัดงาน F_reg)</td></tr>
+              <tr><td>แบบประเมินรายบุคคล (Fan Check)</td><td><span class="warn-badge">สมมติฐานเสริม</span></td><td>แทนค่าโปรไฟล์เดียวลงสมการสังเคราะห์เพื่อความเข้าใจเชิงการศึกษา</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="font-size:14.5px;color:var(--navy);margin:16px 0 6px;">ข้อจำกัดหลัก &amp; การไม่กล่าวอ้างเชิงสาเหตุ</h3>
+        <ul style="font-size:12.8px;padding-left:18px;margin:0;color:var(--text);">
+          <li><strong>ไม่ใช่หลักฐานโลกจริง:</strong> ห้ามนำตัวเลข WTP หรือ ΔCS ไปอ้างอิงเป็นราคาบัตรตลาด T-POP จริง</li>
+          <li><strong>No Causal Overclaim:</strong> การลดต้นทุนแฝง (-60%) เป็นเพียง Counterfactual ภายใต้สมมติฐานโครงสร้างแบบจำลองแบบ Ceteris Paribus ไม่ได้รวมผลด้านแบรนด์ ความจุฮอลล์ หรือต้นทุนคงที่ฝั่งผู้จัด (F_reg)</li>
+          <li><strong>ขอบเขต Extrapolation:</strong> ชุด Bid สังเคราะห์อยู่ช่วง 1,500–6,500 บาท การตั้งราคาต่ำ/สูงกว่าช่วงนี้จะขึ้นคำเตือนอัตโนมัติ</li>
+          <li><strong>Zero-WTP &amp; Tail Risk:</strong> M1_Pooled สมมติการแจกแจง Logistic และไม่มี Spike ของ Zero-WTP จึงเกิดอคติได้มากใน S3_Adverse</li>
+        </ul>
+
+        <h3 style="font-size:14.5px;color:var(--navy);margin:16px 0 6px;">การอ้างอิง &amp; ความปลอดภัย (Privacy &amp; Tech)</h3>
+        <p style="font-size:12.5px;color:var(--text-muted);margin:0;">
+          <strong>งานวิจัย:</strong> ผลกระทบสมมติของราคาบัตรคอนเสิร์ตและค่าใช้จ่ายแฝงต่อความเต็มใจที่จะจ่ายและส่วนเกินผู้บริโภคของกลุ่มผู้บริโภคอุตสาหกรรมดนตรีป๊อปไทย (T-POP) ในประเทศไทย (ECON408 MVSD V1.0)<br>
+          <strong>ผู้พัฒนา:</strong> สุจิรา วงค์กิติ รหัสนักศึกษา 671610421<br>
+          <strong>ไฟล์อ้างอิง:</strong> <code>Results_Summary_2.xlsx</code>, <code>Results_Detailed_2.csv</code>, <code>03_Research_Analysis_patched_2.py</code><br>
+          <strong>เทคโนโลยี:</strong> HTML5 / CSS3 / Vanilla JS + Pure SVG — ประมวลผลบนเบราว์เซอร์ 100%, ไม่ส่งข้อมูลออกนอกเครื่อง, ไม่มี API Key, ไม่ใช้ Backend, ไม่มี Cookies/Tracking
+        </p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">คู่มือการใช้งานฉบับย่อ (Quick Start &amp; Keyboard/Mobile Tips)</h2>
+      <div class="quick-guide" style="margin-bottom:0;margin-top:8px;">
+        <div class="qg-step"><div class="qg-num">A</div><div><strong>ทดสอบเปรียบเทียบนโยบาย</strong><br>กด <code>S1: บัตร +20%</code> → กด <code>บันทึกเทียบ</code> → กด <code>S3b: ตจว. -60%</code> → กด <code>บันทึกเทียบ</code> แล้วดูตารางเทียบด้านล่างหรือดาวน์โหลด CSV</div></div>
+        <div class="qg-step"><div class="qg-num">B</div><div><strong>ตรวจสอบความไวของแบบจำลอง</strong><br>สลับจาก <code>S1_Ideal</code> เป็น <code>S2_Realistic</code> หรือ <code>S3_Adverse</code> และสลับ <code>M1</code> ↔ <code>M3</code> สังเกตแถบคำเตือนสีเหลืองและจำนวน KR Valid Draws</div></div>
+        <div class="qg-step"><div class="qg-num">C</div><div><strong>ทำซ้ำผลได้ (Reproducibility)</strong><br>เมื่อกำหนด Random Seed และจำนวนรอบ R เดิม ช่วงความเชื่อมั่น 95% Krinsky-Robb จะให้ค่าเดิมทุกครั้ง 100%</div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div><strong>T-POP Concert Pricing &amp; Decentralization Simulator</strong> • พัฒนาโดย สุจิรา วงค์กิติ (รหัสนักศึกษา 671610421) • วิชา ECON408</div>
+  <div>MVSD V1.0 Synthetic Data Only • Client-Side Single File (GitHub Pages Ready)</div>
+</footer>
+
+<div id="chart-tooltip"></div>
+
+<script>
+const DSS_DATA = {"scenarios":{"S1_Ideal":{"n_clean":300,"n_bkk":150,"n_prov":150,"bid_c":4.0,"spike_note":"","cost_decomp":{"BKK":{"travel":541.0,"accom":84.7,"time":402.9,"total":1028.6,"t_hours":2.95},"Prov":{"travel":1864.5,"accom":633.1,"time":1222.1,"total":3719.6,"t_hours":9.33}},"group_means":{"BKK":{"imp":1029.0,"inc":22208.0,"age":24.0,"edu":2,"mp":0,"sm":2.83,"ref":2783.0},"Prov":{"imp":3720.0,"inc":20957.0,"age":25.0,"edu":2,"mp":0,"sm":3.34,"ref":2853.0}},"wald":[{"model":"M1_Pooled","hyp":"H0: β1 = β2 (Becker Full-Price)","chi2":1.966,"p":0.1609,"reject":false},{"model":"M3_Integrated","hyp":"H0: β1 = β2 (Becker Full-Price, BKK)","chi2":0.264,"p":0.6074,"reject":false},{"model":"M3_Integrated","hyp":"H0: β3 = 0 (No Kahneman Loss Aversion)","chi2":0.34,"p":0.5599,"reject":false},{"model":"M3_Integrated","hyp":"H0: δ = 0 (Same Bid Slope BKK=Prov)","chi2":0.009,"p":0.9236,"reject":false},{"model":"M3_Integrated","hyp":"H0: γ_Sm = 0 (No Music Capital Effect)","chi2":0.099,"p":0.7529,"reject":false}],"models":{"M1_Pooled":{"names":["const","bid_k","imp_k","inc_k","Age","Education","MultiPurpose","Region"],"params":[2.6106803,-0.7854242,-1.0711756,0.1020804,-0.0297381,-0.0387536,-0.0099753,2.2651391],"bse":[1.0521677,0.1016643,0.205075,0.0330545,0.0585269,0.2290544,0.387721,0.5989911],"pvalues":[0.013093,0.0,0.0,0.002013,0.611377,0.865648,0.979474,0.000156],"chol":[[1.0521677,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[-0.0342006,0.095739,0.0,0.0,0.0,0.0,0.0,0.0],[-0.0037772,0.0553335,0.1974328,0.0,0.0,0.0,0.0,0.0],[0.0174047,-0.0003191,-0.0082864,0.0268497,0.0,0.0,0.0,0.0],[-0.0484471,-0.0158923,-0.0017718,-0.0191083,0.021388,0.0,0.0,0.0],[-0.0373961,-0.0086324,0.0118021,-0.0740702,-0.1967779,0.0815213,0.0,0.0],[-0.0099341,0.0022142,-0.0077366,0.0219831,-0.058972,-0.038399,0.3804323,0.0],[0.0291978,-0.1155597,-0.4909625,0.079436,-0.0690897,-0.1733088,-0.1283096,0.2143755]],"kr_inv_ref":0,"diag":{"pseudo_r2":0.3097,"aic":296.82,"hl_p":0.4733,"max_vif":3.53,"auc":0.8529,"epv":17.71}},"M3_Integrated":{"names":["const","bid_k","imp_k","loss_k","inc_k","Fandom_Sm","Region","bid_c_x_reg"],"params":[2.1822149,-0.9118714,-1.0873393,0.1778566,0.0900002,0.0576569,2.2232922,-0.01889],"bse":[0.9415159,0.2835108,0.207523,0.3051134,0.0199969,0.183181,0.5978549,0.1970929],"pvalues":[0.020462,0.001298,0.0,0.559947,7e-06,0.752949,0.0002,0.923645],"chol":[[0.9415159,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[-0.1818102,0.2175394,0.0,0.0,0.0,0.0,0.0,0.0],[-0.0058185,0.0108482,0.2071576,0.0,0.0,0.0,0.0,0.0],[0.130922,-0.2376911,0.0092681,0.1391785,0.0,0.0,0.0,0.0],[-0.0043932,-0.009207,-0.0096529,-0.0037182,0.0137406,0.0,0.0,0.0],[-0.0894236,-0.1074191,-0.0018596,-0.0283564,-0.0937998,0.0664371,0.0,0.0],[0.0144259,-0.0227626,-0.5082586,-0.020284,0.019856,-0.2211451,0.2206049,0.0],[0.0856808,-0.0354806,0.0366189,-0.0998724,-0.0162147,0.0021952,0.0284267,0.1336199]],"kr_inv_ref":1,"diag":{"pseudo_r2":0.31,"aic":296.71,"hl_p":0.3384,"max_vif":9.29,"auc":0.8533,"epv":17.71}}},"rows":[[0,1.823,28.4,25,2,1,3.38,3.5],[0,1.429,30.2,23,3,0,3.03,3.5],[0,0.941,29.2,23,3,0,2.81,2.6],[0,0.434,28.2,28,3,0,2.6,3.1],[1,4.931,23.9,29,2,0,3.61,2.8],[0,2.339,21.3,25,2,0,1.0,2.7],[1,5.062,28.2,29,3,0,4.97,3.1],[0,0.739,32.3,33,4,0,1.99,2.8],[1,5.544,24.2,27,2,0,2.91,3.6],[1,3.828,8.9,22,2,0,3.62,3.3],[0,0.996,31.8,26,4,0,3.25,3.7],[1,2.55,24.4,30,3,0,3.44,2.6],[0,0.524,27.5,23,3,0,3.7,2.6],[1,6.226,15.6,23,2,0,3.62,3.3],[1,5.717,15.3,27,2,1,4.2,2.9],[0,1.086,28.5,26,3,0,1.98,2.0],[0,1.23,17.9,25,2,0,2.55,2.8],[1,2.152,6.0,19,1,1,3.24,2.5],[0,2.101,25.0,30,3,0,1.91,2.7],[0,1.132,11.1,22,2,0,2.67,2.6],[0,0.994,36.9,25,2,1,2.49,3.1],[0,0.819,12.1,24,2,0,2.39,2.2],[0,0.701,21.5,21,2,0,4.23,3.1],[1,4.015,13.7,20,1,1,4.4,2.0],[1,1.914,20.3,23,2,0,3.38,2.9],[0,1.038,29.5,22,2,0,3.25,2.7],[1,3.679,18.2,23,1,1,3.53,3.7],[0,1.066,26.9,28,2,0,3.93,3.2],[1,6.321,20.4,26,3,0,2.33,2.1],[1,2.862,24.7,33,2,0,2.82,2.9],[0,0.582,6.0,21,1,0,1.64,1.9],[0,1.43,37.2,31,3,0,4.07,3.9],[0,1.05,35.8,27,3,0,3.84,3.0],[0,1.058,12.1,19,1,0,3.45,3.1],[1,2.892,16.4,24,1,1,3.19,2.7],[1,5.141,38.3,30,3,0,5.0,3.1],[0,0.579,17.1,27,2,0,3.27,2.9],[1,4.626,21.4,23,2,0,3.52,3.0],[0,0.724,9.5,19,2,0,1.94,1.8],[0,1.162,18.8,25,3,0,3.25,2.4],[0,1.223,24.3,22,3,0,2.23,2.4],[0,1.178,14.2,20,3,0,3.25,2.0],[1,4.649,32.3,27,2,0,3.31,3.8],[0,2.083,21.9,25,2,0,2.2,3.2],[0,0.907,15.8,20,1,0,3.47,2.9],[0,0.704,42.2,32,3,0,3.11,4.1],[1,3.723,26.7,31,2,1,3.63,3.5],[0,1.289,24.5,24,1,0,3.13,2.3],[1,2.229,6.2,22,2,1,2.22,2.2],[0,0.941,6.0,19,1,0,4.16,2.4],[1,4.318,16.7,24,1,1,1.7,2.5],[1,3.717,19.3,19,2,1,2.74,2.9],[0,0.933,27.2,23,3,1,3.21,2.2],[0,0.682,19.0,22,2,0,1.3,2.5],[0,1.305,35.1,31,4,0,2.84,2.9],[0,0.732,22.1,21,3,0,2.36,2.6],[0,1.166,30.3,25,4,0,2.21,3.0],[0,1.376,24.9,27,3,0,1.59,3.0],[0,2.377,30.7,32,2,0,2.29,2.8],[1,4.231,51.2,43,4,1,3.09,3.1],[0,1.588,19.8,23,1,0,2.09,2.1],[1,2.92,27.9,26,3,1,2.49,2.3],[0,0.665,16.7,21,1,0,2.1,2.5],[0,1.257,16.8,22,2,0,4.29,3.8],[0,1.037,22.5,23,2,0,2.23,3.1],[0,0.657,21.5,24,3,0,3.12,3.0],[0,0.995,18.2,22,3,0,3.18,2.7],[0,1.038,28.0,28,3,0,4.55,3.2],[1,3.872,20.8,25,2,1,4.02,3.0],[1,4.394,22.6,26,3,1,3.82,2.9],[1,8.089,46.9,39,4,1,3.6,2.7],[0,0.996,9.8,20,3,0,1.76,1.8],[0,1.672,49.2,37,4,0,3.36,3.3],[1,2.436,20.9,27,2,0,3.14,2.7],[1,4.489,39.5,31,3,0,3.23,2.2],[0,1.376,21.2,28,3,0,2.65,2.8],[1,2.222,20.7,22,1,0,1.0,3.5],[0,0.821,12.5,22,1,0,2.78,2.7],[0,0.669,16.9,25,2,0,4.23,2.8],[0,0.683,30.1,33,3,0,2.71,2.6],[1,5.957,37.6,33,4,0,3.43,3.7],[0,0.601,14.9,19,2,0,2.84,2.5],[0,1.065,11.8,22,3,0,1.84,3.6],[0,0.642,26.4,20,2,0,2.36,2.7],[1,4.563,27.5,27,3,1,2.99,2.5],[1,3.32,6.6,22,2,0,4.18,3.1],[1,2.091,14.5,21,2,0,3.17,2.6],[0,0.677,20.8,23,3,0,2.99,2.3],[0,0.965,37.2,32,2,0,3.15,2.7],[1,1.61,6.3,21,1,0,3.38,1.7],[0,0.754,25.4,22,3,0,3.64,3.2],[1,4.643,40.8,38,4,1,2.97,3.7],[1,2.148,14.3,19,1,0,3.41,2.6],[1,4.535,19.6,28,2,0,3.37,3.0],[1,3.055,14.9,20,1,0,3.24,2.7],[0,1.144,32.9,28,4,1,3.87,4.0],[1,3.021,13.8,25,2,1,1.97,1.8],[1,5.345,7.4,20,1,0,2.66,2.8],[1,1.902,9.5,22,2,0,2.93,2.9],[1,6.475,51.0,38,3,1,4.03,3.4],[1,4.668,39.4,40,3,0,3.82,3.4],[1,3.906,21.2,24,2,0,2.61,2.6],[1,4.509,28.9,25,3,0,2.36,2.6],[0,0.81,16.7,21,2,0,1.0,2.2],[1,2.26,25.0,29,2,1,2.89,2.7],[0,0.851,30.6,25,4,0,1.8,2.9],[0,0.618,39.0,32,3,0,2.38,3.4],[1,4.708,19.1,24,3,0,3.65,3.0],[1,4.601,43.1,31,4,0,2.36,2.5],[1,2.394,29.0,27,3,0,2.84,2.0],[0,1.605,18.0,23,2,0,4.06,3.4],[1,3.623,18.4,26,2,0,2.41,2.7],[0,1.283,24.6,22,3,0,3.33,2.3],[1,3.031,18.6,23,2,1,2.02,3.0],[1,4.324,29.5,26,2,1,3.95,3.8],[0,0.761,29.2,26,3,0,2.76,2.5],[0,0.876,22.1,23,2,0,4.92,3.7],[0,1.904,11.9,19,1,0,2.01,1.7],[1,5.03,31.7,26,4,0,2.21,3.0],[1,4.535,25.3,24,2,0,2.07,2.4],[0,0.766,19.8,25,2,0,2.37,2.6],[0,1.421,19.0,19,2,0,3.55,2.6],[0,1.61,28.5,26,2,0,1.89,3.4],[0,1.313,28.1,27,3,0,1.39,2.6],[1,2.666,11.8,22,3,0,3.11,2.6],[1,1.811,12.3,21,2,0,2.39,1.8],[0,0.564,25.0,24,3,0,2.6,2.5],[1,4.126,29.7,31,3,0,3.47,3.4],[1,2.88,17.9,20,3,1,3.96,2.2],[0,1.555,24.4,27,3,0,2.39,3.6],[0,1.985,15.1,22,1,0,3.87,2.8],[1,2.758,17.4,25,3,0,3.19,3.0],[1,2.927,14.1,21,2,0,2.65,2.9],[0,1.148,31.2,28,3,0,2.94,2.7],[0,1.537,23.5,28,1,0,3.09,3.3],[1,3.458,29.8,28,3,0,2.17,3.4],[1,2.356,35.2,32,3,0,3.64,2.5],[1,2.25,20.9,19,3,0,2.93,3.3],[1,2.851,8.1,21,2,0,2.73,2.5],[1,4.394,23.9,28,3,0,3.92,3.1],[1,5.191,6.0,21,1,1,4.0,3.0],[1,4.494,19.2,23,2,0,4.02,3.4],[0,0.461,15.2,21,2,1,1.68,2.3],[1,4.485,23.6,24,2,1,3.46,2.6],[0,0.745,16.7,24,2,0,2.89,2.9],[1,3.74,23.6,28,3,0,2.38,2.7],[1,1.42,12.3,23,1,0,4.07,2.5],[0,1.335,26.4,30,2,0,3.2,2.9],[1,3.681,30.9,32,3,0,2.7,2.6],[0,0.814,12.1,24,1,0,5.0,2.4],[0,0.509,29.2,30,2,0,2.47,3.2],[0,0.85,22.1,21,3,1,2.58,3.0],[0,0.565,27.5,24,2,0,4.27,3.5],[1,2.679,13.4,21,2,1,3.67,3.2],[0,0.897,34.4,32,3,0,2.51,3.4],[1,3.589,29.8,26,2,0,4.12,3.4],[1,4.374,16.4,25,2,0,4.97,3.6],[1,3.294,12.7,21,2,0,2.07,2.1],[0,0.336,20.3,24,2,0,1.3,2.5],[1,4.779,17.1,23,2,0,2.21,2.7],[1,5.294,24.5,22,3,0,2.5,2.8],[1,2.528,33.1,33,3,0,3.15,3.2],[1,2.232,18.9,20,1,0,3.7,2.6],[1,3.969,31.0,28,2,0,2.38,2.5],[1,1.907,20.8,22,3,0,2.61,3.1],[1,4.087,17.9,22,3,1,4.1,2.4],[0,0.804,35.6,34,3,0,1.33,2.8],[0,0.926,14.9,24,1,1,3.27,3.0],[1,3.67,21.2,27,3,1,2.72,2.1],[1,2.109,12.6,21,2,0,3.82,3.3],[1,2.543,8.7,19,2,0,3.02,3.1],[0,0.734,13.7,24,1,0,2.87,2.2],[1,5.354,20.9,29,4,0,3.03,2.0],[0,1.082,37.6,30,3,0,2.45,2.1],[1,4.186,24.3,22,2,0,3.47,2.9],[0,1.979,16.6,21,2,0,2.26,3.8],[1,3.461,10.7,23,1,0,3.06,3.1],[1,3.493,28.8,29,3,0,2.86,3.8],[1,4.673,37.3,32,3,0,5.0,3.9],[0,1.168,22.3,22,2,0,2.69,3.5],[0,1.029,12.6,19,1,0,2.52,3.0],[0,1.148,24.4,26,2,0,4.41,2.9],[1,2.701,17.1,20,2,0,3.5,3.6],[1,4.708,8.1,23,1,0,3.84,2.5],[0,0.528,14.0,20,1,0,3.0,3.1],[1,4.139,13.2,23,2,1,5.0,3.7],[0,1.103,18.5,25,2,0,3.04,2.4],[0,0.607,31.9,26,3,0,3.12,3.4],[1,1.991,15.6,20,2,1,5.0,3.7],[1,4.455,21.9,21,3,1,2.93,2.3],[1,5.396,17.2,22,2,0,3.98,3.2],[1,4.717,11.2,20,1,1,4.22,3.3],[0,0.972,16.4,22,2,1,3.06,3.2],[1,1.539,18.4,25,3,0,4.49,2.8],[1,5.714,39.1,40,3,1,1.31,2.6],[1,2.522,16.4,27,1,1,4.73,3.0],[1,3.886,20.5,22,2,0,2.85,2.9],[0,0.816,15.2,23,2,0,3.97,2.4],[1,3.71,21.8,25,2,1,3.4,3.7],[1,2.895,6.6,20,1,1,4.31,2.8],[1,2.026,6.0,21,1,1,3.98,2.2],[0,0.76,6.0,19,1,0,4.36,3.2],[1,4.92,17.8,24,2,1,2.69,3.1],[1,3.663,25.6,26,2,0,4.11,3.2],[1,3.197,18.4,25,2,1,3.11,2.5],[1,4.596,36.9,33,3,1,4.13,3.8],[0,1.305,18.4,26,2,0,4.13,2.8],[1,2.052,13.3,21,1,0,1.26,1.6],[0,0.997,25.5,26,2,0,1.64,3.3],[1,4.289,21.2,25,3,0,3.3,3.4],[0,0.784,20.8,28,3,0,2.77,2.7],[0,0.602,17.5,22,2,0,2.25,2.1],[1,5.196,16.2,21,3,0,4.2,2.7],[0,0.556,20.0,28,2,0,3.13,2.2],[0,1.015,27.5,20,2,0,3.61,3.5],[0,0.325,27.2,26,3,0,2.42,2.7],[0,0.882,27.6,28,2,1,3.51,3.4],[0,0.655,14.0,23,2,0,2.39,2.7],[1,3.045,19.3,22,1,0,2.91,3.5],[0,0.625,14.4,20,2,0,2.76,2.7],[1,2.944,23.8,30,3,0,2.16,2.6],[0,1.224,25.5,23,2,0,2.72,2.2],[0,1.459,28.2,29,3,0,1.37,3.3],[1,3.681,22.9,29,4,0,3.2,1.8],[0,0.729,22.8,20,1,0,2.86,3.5],[1,2.992,19.8,29,2,0,1.36,2.4],[0,0.81,28.8,29,2,0,3.63,4.2],[0,0.75,27.1,26,2,0,3.09,2.7],[1,3.392,17.7,23,2,0,5.0,3.2],[1,2.125,23.4,27,2,1,2.58,3.5],[0,0.849,14.4,20,2,0,1.0,2.5],[0,1.201,22.3,26,2,1,3.12,3.0],[0,0.544,9.9,20,1,0,2.36,1.6],[0,1.073,25.3,24,3,0,3.1,2.7],[1,3.739,34.0,26,4,0,4.18,2.6],[0,1.136,20.0,21,2,0,3.25,2.7],[1,4.052,6.0,22,1,0,4.67,2.5],[1,1.383,9.3,22,2,0,2.43,2.4],[0,0.937,11.5,21,2,0,2.91,2.6],[1,1.316,19.4,23,1,0,4.24,3.5],[1,5.35,16.4,26,2,1,3.85,3.3],[0,2.0,26.2,26,2,0,2.21,3.2],[0,1.457,31.2,28,2,0,2.74,3.6],[0,0.338,15.7,21,2,0,2.74,2.3],[1,2.679,20.2,26,2,1,4.24,3.3],[1,1.541,23.4,28,3,0,3.49,3.2],[1,4.058,16.7,24,2,1,4.5,2.9],[1,3.651,15.3,21,3,0,3.39,2.7],[0,1.277,31.5,26,2,0,1.33,1.6],[0,0.646,16.7,22,2,0,2.21,2.2],[0,1.039,16.5,24,2,0,1.83,2.0],[0,1.361,15.3,22,2,0,2.97,2.6],[0,0.822,24.4,21,2,0,2.53,2.2],[0,0.762,14.6,20,1,0,2.44,2.6],[1,4.721,18.9,24,2,0,2.84,3.0],[1,5.417,20.4,30,3,1,3.74,2.8],[0,2.394,36.6,29,2,0,2.94,2.6],[1,3.883,21.1,26,3,0,3.83,2.1],[1,3.528,21.4,27,3,0,1.72,2.7],[1,3.386,9.4,22,2,1,4.27,2.1],[0,1.417,20.3,22,1,0,3.13,2.3],[0,0.642,17.8,23,1,0,1.84,2.0],[1,3.36,22.5,19,2,0,2.0,2.8],[0,0.653,17.1,19,1,0,2.83,2.7],[1,3.728,31.4,28,2,0,3.51,3.6],[0,1.155,24.6,27,3,0,2.81,2.6],[0,0.681,17.1,19,2,0,3.04,3.5],[1,3.0,6.0,20,1,0,4.69,2.9],[1,6.005,37.3,30,3,0,2.47,3.0],[1,4.111,22.9,25,2,1,2.11,2.5],[0,1.757,6.0,19,1,0,4.18,2.6],[0,0.525,25.7,27,2,1,2.75,2.1],[0,2.243,19.5,21,2,0,2.22,3.5],[0,1.469,32.1,31,3,0,3.52,2.5],[1,6.722,28.0,27,2,1,4.1,2.3],[1,3.452,22.0,26,4,0,4.16,3.6],[1,1.609,7.8,21,2,1,3.44,3.1],[1,4.283,16.1,28,2,0,2.54,2.7],[0,1.288,25.6,25,3,0,2.56,2.8],[1,2.999,13.1,22,2,0,4.27,2.6],[1,5.134,32.3,34,4,1,3.16,2.5],[0,0.65,16.2,21,1,0,2.86,2.5],[0,0.695,24.8,25,3,0,2.64,2.9],[0,1.105,15.2,21,3,0,2.12,1.6],[1,3.107,26.9,27,2,1,3.64,2.4],[1,3.133,12.7,22,2,0,4.29,2.1],[1,3.456,14.3,24,2,0,2.69,2.5],[1,1.77,11.9,19,3,1,4.4,3.1],[0,0.834,17.1,22,1,0,4.22,2.5],[0,0.854,17.2,21,2,0,3.27,2.4],[0,1.201,16.4,22,1,0,4.32,2.3],[0,0.588,19.5,23,3,0,2.6,2.7],[0,0.762,18.2,26,1,0,2.25,2.2],[0,0.67,12.9,20,1,0,2.35,2.7],[1,3.994,10.3,19,2,1,3.78,1.5],[1,2.707,15.6,22,3,1,4.46,2.8],[0,0.475,20.1,22,3,0,3.36,3.6],[1,5.494,6.0,19,1,0,4.92,2.5],[1,5.976,43.7,42,3,0,2.79,3.5],[0,1.115,14.5,26,1,1,3.26,2.5]]},"S2_Realistic":{"n_clean":297,"n_bkk":147,"n_prov":150,"bid_c":3.988215,"spike_note":"Obs Zero=2.4%, Pred Spike=2.4%","cost_decomp":{"BKK":{"travel":378.2,"accom":11.0,"time":374.7,"total":788.5,"t_hours":2.66},"Prov":{"travel":1901.6,"accom":851.9,"time":1319.1,"total":4601.3,"t_hours":10.23}},"group_means":{"BKK":{"imp":789.0,"inc":22636.0,"age":25.0,"edu":2,"mp":0,"sm":3.03,"ref":2840.0},"Prov":{"imp":4601.0,"inc":20310.0,"age":26.0,"edu":2,"mp":0,"sm":3.01,"ref":2749.0}},"wald":[{"model":"M1_Pooled","hyp":"H0: β1 = β2 (Becker Full-Price)","chi2":14.217,"p":0.0002,"reject":true},{"model":"M3_Integrated","hyp":"H0: β1 = β2 (Becker Full-Price, BKK)","chi2":0.605,"p":0.4367,"reject":false},{"model":"M3_Integrated","hyp":"H0: β3 = 0 (No Kahneman Loss Aversion)","chi2":3.408,"p":0.0649,"reject":false},{"model":"M3_Integrated","hyp":"H0: δ = 0 (Same Bid Slope BKK=Prov)","chi2":0.218,"p":0.6403,"reject":false},{"model":"M3_Integrated","hyp":"H0: γ_Sm = 0 (No Music Capital Effect)","chi2":6.116,"p":0.0134,"reject":true}],"models":{"M1_Pooled":{"names":["const","bid_k","imp_k","inc_k","Age","Education","MultiPurpose","Region"],"params":[3.2161635,-1.1251082,-0.5062395,0.0434163,0.0060078,0.0409543,1.7781256,1.6536062],"bse":[1.0836902,0.1249513,0.1514129,0.0266242,0.0504219,0.2304661,0.4870082,0.6385694],"pvalues":[0.003,0.0,0.000827,0.102952,0.905156,0.858957,0.000261,0.00961],"chol":[[1.0836902,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[-0.04947,0.1147412,0.0,0.0,0.0,0.0,0.0,0.0],[-0.0150901,0.0440421,0.144078,0.0,0.0,0.0,0.0,0.0],[0.0112509,6.38e-05,-0.0081094,0.0227267,0.0,0.0,0.0,0.0],[-0.0395339,-0.0163532,0.0034781,-0.0154997,0.02144,0.0,0.0,0.0],[-0.0450894,-0.0090957,-0.0006924,-0.0652598,-0.1978794,0.0870821,0.0,0.0],[0.0199929,-0.1708518,-0.2028091,-0.0075803,0.010277,-0.0521652,0.4044392,0.0],[0.0533203,-0.1488735,-0.5149259,0.0864957,-0.1025844,-0.1793193,-0.1393913,0.219147]],"kr_inv_ref":0,"diag":{"pseudo_r2":0.3776,"aic":271.32,"hl_p":0.3542,"max_vif":4.79,"auc":0.884,"epv":19.71}},"M3_Integrated":{"names":["const","bid_k","imp_k","loss_k","inc_k","Fandom_Sm","Region","bid_c_x_reg"],"params":[0.7795077,-0.5279263,-0.2706309,-0.6325607,0.0262206,0.4894726,1.1975348,-0.109071],"bse":[0.9175885,0.2935425,0.1329431,0.3426435,0.0179413,0.1979202,0.6158661,0.2334352],"pvalues":[0.395593,0.072103,0.041782,0.064875,0.143887,0.013395,0.051838,0.640326],"chol":[[0.9175885,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[-0.1687047,0.2402205,0.0,0.0,0.0,0.0,0.0,0.0],[0.0085399,-0.0056419,0.1325485,0.0,0.0,0.0,0.0,0.0],[0.1301789,-0.2608323,0.0194081,0.1790192,0.0,0.0,0.0,0.0],[-0.003977,-0.0087537,-0.0057987,-0.0013152,0.0139316,0.0,0.0,0.0],[-0.0990815,-0.1202091,0.001284,-0.0471265,-0.0910518,0.0662723,0.0,0.0],[-0.0770813,-0.0335174,-0.5222957,-0.0724012,0.003165,-0.2038903,0.2293688,0.0],[0.0813574,-0.0410642,0.0217233,-0.1297155,0.016519,-0.0062777,0.032572,0.1658778]],"kr_inv_ref":38,"diag":{"pseudo_r2":0.372,"aic":273.64,"hl_p":0.6029,"max_vif":9.47,"auc":0.8794,"epv":19.71}}},"rows":[[1,4.605,21.7,26,2,0,4.45,3.1],[0,0.739,23.0,21,2,0,1.61,2.7],[0,0.325,15.0,22,1,0,3.81,2.6],[1,4.942,5.9,20,1,1,3.09,2.4],[0,0.679,16.6,23,3,0,2.73,1.9],[1,2.434,13.6,24,3,0,2.71,2.4],[0,0.689,9.6,23,2,0,3.64,2.6],[0,0.358,11.2,19,3,0,2.41,2.3],[1,7.346,48.2,36,4,0,2.37,2.9],[0,0.984,29.1,35,2,0,2.49,3.1],[1,8.15,19.4,23,2,1,3.04,2.8],[0,0.622,20.0,20,2,0,5.0,2.4],[1,6.788,27.1,23,3,1,2.97,2.8],[0,0.825,35.4,25,3,0,4.18,3.1],[0,0.638,24.0,21,2,0,3.17,3.1],[1,6.996,27.0,24,1,1,2.41,2.7],[0,0.903,40.3,27,3,0,1.72,2.7],[1,5.238,24.8,44,4,1,2.75,2.4],[1,4.777,13.5,26,2,0,3.6,2.6],[0,0.706,28.3,24,3,0,3.71,3.1],[0,0.322,12.1,21,1,0,2.96,3.3],[1,5.878,17.7,32,3,0,2.41,2.8],[1,1.722,17.0,22,3,0,3.03,2.7],[0,1.0,24.9,32,3,0,1.14,2.8],[1,5.557,25.0,25,1,1,2.92,3.0],[0,0.535,21.6,23,3,0,2.81,2.2],[1,4.662,22.1,26,3,0,2.88,1.8],[1,2.672,17.5,21,1,0,2.3,2.8],[0,0.496,15.9,23,2,0,3.01,2.3],[1,3.054,32.4,35,4,0,2.35,2.9],[0,0.78,26.5,34,3,0,3.84,2.5],[1,3.438,25.2,29,3,0,4.59,2.6],[1,5.205,25.4,29,2,0,2.78,3.3],[1,6.235,37.7,34,3,1,2.17,3.1],[0,1.131,36.5,26,3,1,3.79,3.2],[1,4.348,21.6,27,1,0,3.29,3.3],[1,5.164,31.6,29,3,0,3.45,3.5],[1,4.966,17.7,24,2,0,2.74,3.0],[0,1.421,31.4,35,4,0,1.84,2.0],[0,0.805,14.4,23,3,0,3.64,2.2],[1,2.861,15.5,24,2,0,2.61,1.9],[1,5.696,13.7,22,2,1,2.83,2.7],[0,0.504,18.7,25,1,0,2.71,2.5],[0,0.762,13.4,24,3,0,2.53,2.4],[0,1.092,35.6,31,3,0,2.62,3.1],[0,0.795,5.9,20,1,0,4.63,3.5],[0,0.789,21.1,22,2,0,1.99,3.5],[1,7.206,13.0,23,2,1,3.99,2.9],[1,6.224,14.8,29,2,1,2.08,2.0],[1,5.61,14.5,21,2,1,3.28,3.0],[0,0.871,31.6,27,2,0,3.51,3.3],[1,6.642,18.3,23,2,0,3.03,2.0],[1,8.001,26.6,30,1,1,2.46,3.5],[0,0.768,15.4,22,2,0,2.97,2.5],[1,4.58,12.4,20,2,1,3.96,2.5],[1,4.884,35.7,37,4,0,3.08,3.3],[1,7.76,8.9,19,2,1,2.5,2.3],[0,1.402,45.8,45,4,0,2.23,3.8],[0,0.579,18.9,20,1,1,2.59,2.6],[1,3.278,12.6,20,2,1,3.12,2.9],[0,0.676,21.0,30,2,0,3.92,3.1],[0,0.437,12.6,22,1,0,3.03,3.1],[0,0.557,11.7,21,2,0,3.14,2.0],[0,0.937,49.1,40,4,0,2.01,2.5],[1,2.156,24.4,26,3,0,2.68,2.5],[1,2.605,15.6,26,3,0,2.54,1.7],[0,0.605,13.8,22,2,0,3.62,2.7],[0,0.942,31.6,28,2,0,4.28,3.6],[0,0.735,24.5,24,2,0,2.94,2.7],[0,1.043,14.1,24,2,0,3.6,2.2],[1,3.304,25.7,25,4,0,5.0,2.8],[0,0.499,9.2,22,1,0,3.29,2.0],[1,5.298,24.6,24,3,0,1.96,2.5],[1,3.77,27.6,28,2,0,1.87,2.7],[0,0.707,11.6,20,3,0,3.11,2.4],[0,0.653,26.2,32,3,0,1.0,2.8],[1,3.94,14.3,21,1,1,1.93,2.4],[1,2.961,13.1,21,2,0,3.1,2.5],[1,2.943,29.4,31,3,0,2.27,2.8],[1,4.357,20.7,27,1,1,2.78,2.0],[0,0.589,15.1,24,2,0,3.48,3.3],[0,0.678,13.0,21,2,0,2.68,2.7],[0,1.564,23.2,26,2,0,4.72,3.2],[0,1.668,29.2,27,3,1,3.11,2.9],[1,2.781,12.0,20,2,1,4.95,2.6],[1,3.291,8.8,20,2,0,1.98,2.0],[0,0.68,27.8,27,3,0,4.27,3.1],[0,0.537,32.8,23,4,0,3.01,3.1],[1,2.211,13.9,26,2,0,3.31,2.9],[1,3.021,12.7,22,3,0,2.86,3.2],[1,3.945,14.9,21,2,0,3.97,3.1],[0,0.711,26.8,21,2,0,2.49,2.6],[1,5.598,40.2,30,3,0,3.13,3.3],[0,0.471,24.5,27,2,0,2.93,3.3],[0,0.979,23.8,23,1,0,2.55,2.0],[1,2.824,11.3,21,2,1,2.18,2.1],[0,0.604,16.8,21,3,0,3.91,3.0],[1,3.447,45.0,33,4,0,2.64,3.4],[0,0.915,10.4,21,2,0,3.45,2.3],[0,0.551,28.2,37,3,0,3.32,3.3],[1,7.247,33.1,28,4,1,2.74,3.6],[0,0.515,9.6,21,1,0,2.21,2.4],[1,2.512,7.0,19,3,0,2.39,2.0],[1,5.833,24.4,33,2,0,2.83,3.1],[0,1.29,20.3,22,2,1,3.67,3.0],[1,2.709,5.5,21,1,1,3.52,2.6],[0,1.578,15.2,20,2,1,2.39,3.0],[1,7.649,20.2,25,1,0,3.1,2.2],[0,0.883,22.4,24,3,0,2.97,3.1],[0,0.789,16.6,28,3,0,3.89,3.2],[0,1.409,53.7,29,4,0,3.68,3.4],[0,1.164,20.6,23,3,1,4.62,1.7],[1,7.385,34.3,28,3,0,3.23,2.6],[1,3.91,25.4,22,2,0,2.9,2.5],[0,0.674,25.5,23,2,0,2.12,3.6],[0,0.838,27.1,32,4,0,1.32,2.3],[1,3.626,8.0,22,2,0,2.07,2.4],[1,4.196,21.3,23,2,0,3.48,2.6],[0,0.554,17.8,22,1,0,2.54,2.3],[0,1.348,22.0,20,3,1,2.89,3.0],[0,0.597,14.9,22,1,0,1.68,2.6],[0,0.659,27.5,24,3,0,2.72,2.6],[1,4.953,17.4,27,2,0,2.44,2.9],[1,5.824,35.1,27,3,0,3.2,2.8],[1,3.838,23.0,28,3,1,5.0,3.5],[0,0.67,20.4,21,2,0,4.08,2.4],[1,9.944,26.9,30,4,1,2.95,2.9],[1,6.429,22.5,32,3,1,3.21,2.7],[1,5.375,21.8,24,2,0,4.4,3.4],[1,5.564,17.9,25,3,0,3.33,2.4],[0,0.629,9.3,19,2,0,3.14,2.2],[0,0.436,28.2,27,3,0,1.24,3.2],[1,3.806,11.9,22,2,0,3.63,2.9],[0,0.636,24.3,23,2,0,3.55,2.9],[0,0.571,19.9,21,2,0,4.11,3.3],[1,4.029,17.0,23,2,1,2.82,2.2],[1,3.924,17.6,30,2,0,2.72,2.6],[0,0.887,16.9,20,2,0,3.39,2.1],[0,1.057,21.7,24,2,0,3.36,3.1],[0,1.055,24.3,23,2,0,2.06,2.9],[1,3.348,25.1,34,2,0,3.15,3.5],[1,5.176,13.3,26,2,0,3.66,2.2],[0,0.769,21.7,21,3,0,3.61,3.1],[0,0.384,6.5,19,1,0,3.73,2.5],[0,1.444,30.4,29,2,0,2.29,2.9],[0,0.748,12.7,20,2,0,3.81,2.4],[1,4.105,12.7,24,2,1,3.64,2.6],[1,2.218,17.3,28,1,0,3.17,2.7],[1,4.793,16.0,21,1,0,3.1,2.7],[0,0.861,30.8,27,3,0,3.86,4.7],[1,2.857,22.9,33,2,0,3.65,2.6],[1,5.062,25.2,26,2,1,2.52,3.4],[1,5.066,13.7,20,2,0,3.31,2.4],[0,0.619,16.8,26,2,0,3.15,3.1],[1,3.398,13.6,23,2,0,3.65,3.7],[0,0.756,33.0,33,2,0,3.35,2.8],[0,1.311,51.3,33,4,0,4.49,3.6],[0,0.398,15.5,21,3,0,1.0,1.5],[0,0.966,28.5,29,2,0,2.78,3.3],[1,2.873,8.4,25,1,0,2.59,3.0],[1,4.857,30.4,26,3,0,2.41,1.6],[0,0.647,24.9,29,2,0,1.43,3.4],[0,0.775,14.4,18,2,0,1.27,2.7],[1,5.039,34.5,30,3,1,1.09,1.7],[0,0.677,28.7,28,2,0,3.07,2.0],[1,5.003,35.3,34,3,0,2.09,2.7],[0,0.726,25.8,25,2,0,1.55,3.6],[0,0.991,16.7,23,3,1,4.34,2.6],[0,0.782,26.1,23,3,0,3.73,3.5],[0,1.042,17.3,23,2,0,2.77,3.1],[0,0.537,12.5,19,3,0,3.62,2.9],[1,2.324,10.4,25,1,0,3.89,2.7],[1,3.454,22.9,23,2,0,3.54,3.3],[0,1.378,34.9,25,1,0,3.65,3.4],[1,3.331,12.5,24,2,0,2.86,2.2],[1,3.111,16.7,21,2,0,2.41,2.4],[0,0.628,17.3,24,1,0,2.06,2.3],[1,3.839,16.4,30,4,1,3.26,3.4],[1,5.736,35.3,27,3,0,4.5,3.2],[0,0.901,33.6,26,2,0,3.35,3.2],[1,4.26,19.8,33,4,0,3.09,2.9],[0,0.913,22.2,24,3,0,2.21,2.7],[0,0.549,19.3,28,3,0,4.04,3.4],[1,5.968,14.7,23,2,1,4.22,2.8],[0,0.541,9.8,22,2,0,2.34,2.5],[0,0.682,32.8,27,3,0,4.54,3.5],[1,2.029,10.0,20,2,0,2.25,1.5],[1,7.93,73.0,41,4,0,1.94,4.0],[1,5.061,20.6,27,2,0,1.41,2.0],[1,2.046,12.9,22,2,0,3.53,3.0],[1,1.425,9.5,20,2,0,4.18,2.4],[0,0.467,17.0,27,1,0,3.6,2.5],[0,0.844,23.4,33,2,0,3.76,2.7],[1,1.954,10.6,22,1,0,1.92,2.9],[1,7.47,11.5,21,3,1,2.19,2.6],[1,6.593,29.0,28,2,1,2.84,2.6],[1,3.677,23.3,32,2,1,3.53,3.2],[1,3.074,7.0,21,1,0,2.67,2.3],[1,3.054,18.4,32,3,0,3.02,3.7],[1,4.479,22.4,23,2,0,4.48,2.6],[1,8.728,14.9,20,2,1,1.72,2.4],[1,7.896,22.7,26,2,1,2.55,3.3],[1,4.51,9.9,25,1,0,1.7,2.5],[1,3.082,14.8,19,2,0,2.97,3.2],[0,0.524,20.0,30,2,0,4.27,3.8],[1,3.428,14.4,23,1,0,1.54,2.8],[0,1.381,46.5,27,3,0,4.48,3.2],[1,6.89,28.1,29,3,0,4.13,2.7],[0,0.591,13.4,23,2,0,1.95,1.9],[1,4.309,25.0,31,3,0,2.55,3.6],[0,1.052,49.0,37,4,0,3.24,2.9],[1,3.734,8.3,20,2,0,3.56,2.6],[0,0.668,23.4,25,3,0,4.08,3.1],[0,0.644,21.5,28,2,0,3.93,2.4],[0,0.414,11.2,19,1,0,3.0,2.6],[1,2.726,16.1,25,2,0,3.68,2.7],[0,0.703,36.4,25,4,0,2.6,3.5],[0,0.941,28.2,27,2,0,2.34,2.8],[0,1.42,50.8,36,3,0,2.38,3.0],[1,3.284,14.4,22,3,0,3.06,2.1],[0,0.508,10.9,24,1,0,2.63,3.2],[1,4.552,20.3,25,3,1,2.44,2.5],[1,5.782,30.7,24,3,1,2.96,3.6],[0,0.797,10.0,25,2,1,4.62,2.5],[0,0.684,14.6,24,2,0,2.61,2.5],[1,4.794,14.2,24,2,0,2.43,2.7],[0,0.776,17.8,26,2,0,1.56,2.7],[0,0.43,19.9,21,3,0,4.03,2.7],[1,4.414,14.7,22,1,0,2.55,2.0],[0,0.471,21.4,22,2,0,1.72,2.9],[0,0.45,12.6,24,3,0,3.0,3.4],[0,0.844,30.3,25,3,0,2.17,2.8],[1,4.496,18.3,24,3,0,2.29,3.2],[0,0.803,21.7,28,2,0,2.26,2.3],[1,3.431,13.8,26,2,0,2.84,2.7],[0,1.215,26.1,31,4,0,2.16,2.9],[0,0.714,15.0,24,2,0,1.42,2.8],[1,3.765,26.1,24,3,0,3.82,3.5],[0,1.028,26.0,31,2,0,2.55,3.8],[0,0.735,24.4,30,2,1,3.33,3.3],[1,7.855,21.9,24,3,1,4.23,2.8],[0,0.872,14.2,23,2,0,3.93,2.6],[1,5.085,6.1,21,2,1,3.67,2.7],[0,0.854,11.8,21,1,0,3.54,3.0],[1,2.282,16.2,25,2,0,2.08,1.7],[0,0.526,24.3,25,2,0,2.61,2.4],[0,1.0,15.8,22,1,0,3.65,2.8],[1,9.143,33.6,27,4,1,3.44,3.4],[0,0.773,20.0,25,3,0,3.98,2.3],[1,3.199,13.8,25,2,0,2.59,3.2],[0,0.588,18.2,28,3,0,2.96,2.7],[1,3.736,36.0,36,4,0,3.16,2.7],[1,2.369,15.6,25,1,0,3.74,3.0],[0,0.669,26.7,22,3,1,2.49,2.7],[0,1.029,20.0,23,1,0,2.41,2.4],[1,7.062,29.5,34,3,0,2.85,3.0],[1,2.759,17.2,25,2,0,2.86,2.2],[0,0.887,43.8,34,2,0,1.75,3.5],[1,3.748,13.3,25,3,0,3.83,2.5],[1,3.15,18.9,21,3,0,1.92,2.2],[0,0.551,12.0,20,3,0,2.92,2.1],[0,0.722,14.9,25,2,0,1.52,2.5],[1,6.001,22.6,23,3,0,2.14,2.6],[1,6.42,36.2,35,2,1,3.93,3.1],[0,0.566,14.5,21,2,0,2.58,2.2],[1,5.098,15.8,25,3,0,2.06,3.4],[1,4.136,18.5,24,2,0,2.85,2.8],[1,4.989,27.2,25,3,1,3.67,4.0],[0,0.765,20.3,25,2,0,2.2,2.8],[0,0.935,27.6,27,2,0,4.06,3.4],[1,4.526,13.9,23,3,0,2.24,2.3],[0,0.537,19.2,25,2,0,3.05,2.2],[0,0.649,11.5,20,1,0,3.04,3.1],[0,0.527,9.8,22,1,0,2.96,3.1],[0,0.543,23.4,25,2,0,3.41,2.7],[1,3.446,24.4,22,2,0,3.25,2.7],[1,2.935,14.6,23,2,1,3.92,3.1],[0,1.174,58.4,33,3,0,4.48,4.0],[1,3.603,19.8,24,3,0,1.5,2.5],[1,1.449,7.2,23,1,0,2.48,2.1],[1,7.097,26.3,25,2,1,4.53,3.8],[1,7.06,35.5,33,4,0,3.29,2.6],[1,1.763,11.6,19,2,0,3.9,2.4],[1,5.325,14.3,24,3,1,3.78,2.9],[0,0.945,17.9,22,2,0,3.55,3.9],[1,5.478,31.0,27,4,1,4.26,2.7],[0,0.747,19.0,22,3,0,3.66,3.2],[1,7.261,27.2,37,2,1,2.93,3.1],[0,0.456,16.4,27,2,0,1.96,3.0],[1,2.934,6.2,21,1,0,3.23,2.6],[1,7.927,25.0,26,2,1,3.66,3.3],[0,1.34,41.2,32,3,0,3.79,3.3],[0,0.714,24.9,22,2,0,3.19,2.8],[1,4.455,11.3,24,1,0,2.46,2.0],[1,4.642,25.1,27,1,0,3.02,3.5],[1,4.709,16.1,23,2,0,2.79,2.6],[0,0.915,29.3,25,3,0,2.79,2.4]]},"S3_Adverse":{"n_clean":286,"n_bkk":141,"n_prov":145,"bid_c":4.006993,"spike_note":"Obs Zero=19.6%, Pred Spike=17.4%","cost_decomp":{"BKK":{"travel":375.1,"accom":37.3,"time":380.8,"total":819.4,"t_hours":2.72},"Prov":{"travel":1893.3,"accom":1014.3,"time":1322.3,"total":4697.9,"t_hours":10.9}},"group_means":{"BKK":{"imp":819.0,"inc":22644.0,"age":25.0,"edu":2,"mp":0,"sm":2.82,"ref":2870.0},"Prov":{"imp":4698.0,"inc":19408.0,"age":25.0,"edu":2,"mp":0,"sm":3.14,"ref":2622.0}},"wald":[{"model":"M1_Pooled","hyp":"H0: β1 = β2 (Becker Full-Price)","chi2":4.153,"p":0.0416,"reject":true},{"model":"M3_Integrated","hyp":"H0: β1 = β2 (Becker Full-Price, BKK)","chi2":0.075,"p":0.7843,"reject":false},{"model":"M3_Integrated","hyp":"H0: β3 = 0 (No Kahneman Loss Aversion)","chi2":5.259,"p":0.0218,"reject":true},{"model":"M3_Integrated","hyp":"H0: δ = 0 (Same Bid Slope BKK=Prov)","chi2":0.014,"p":0.9058,"reject":false},{"model":"M3_Integrated","hyp":"H0: γ_Sm = 0 (No Music Capital Effect)","chi2":7.235,"p":0.0071,"reject":true}],"models":{"M1_Pooled":{"names":["const","bid_k","imp_k","inc_k","Age","Education","MultiPurpose","Region"],"params":[2.7616122,-0.9016447,-0.5261873,0.0409493,-0.0163099,0.3495949,0.5891402,0.4975957],"bse":[1.0363462,0.1136568,0.1745057,0.0260505,0.0468793,0.2263874,0.451583,0.6939077],"pvalues":[0.007704,0.0,0.002567,0.115969,0.727905,0.122532,0.192025,0.473317],"chol":[[1.0363462,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[-0.0386479,0.1068841,0.0,0.0,0.0,0.0,0.0,0.0],[-0.0191722,0.0371643,0.1694211,0.0,0.0,0.0,0.0,0.0],[0.0060017,-0.0033375,-0.0078143,0.0238832,0.0,0.0,0.0,0.0],[-0.0372218,-0.0119039,0.0006061,-0.0156995,0.0205832,0.0,0.0,0.0],[-0.0202254,-0.035599,0.0157577,-0.0672557,-0.193171,0.0865346,0.0,0.0],[0.0407594,-0.0613192,-0.1646092,-0.030981,-0.0110397,-0.0848452,0.4038926,0.0],[0.0240335,-0.0399463,-0.6114339,0.0907168,-0.0745174,-0.174502,-0.1069356,0.2231919]],"kr_inv_ref":0,"diag":{"pseudo_r2":0.3072,"aic":281.28,"hl_p":0.1643,"max_vif":4.76,"auc":0.8574,"epv":16.0}},"M3_Integrated":{"names":["const","bid_k","imp_k","loss_k","inc_k","Fandom_Sm","Region","bid_c_x_reg"],"params":[0.387052,-0.3439925,-0.4362052,-0.8252514,0.050321,0.5055254,0.2206652,0.0266238],"bse":[0.9334182,0.2989617,0.1618605,0.3598446,0.0218497,0.1879375,0.6888946,0.2249157],"pvalues":[0.67839,0.249887,0.00704,0.021828,0.021276,0.007148,0.748727,0.905773],"chol":[[0.9334182,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[-0.184957,0.2348809,0.0,0.0,0.0,0.0,0.0,0.0],[-0.0012764,0.0034105,0.1618196,0.0,0.0,0.0,0.0,0.0],[0.1702295,-0.2594134,0.015222,0.1816122,0.0,0.0,0.0,0.0],[-0.006802,-0.0114976,-0.0071844,-0.0052865,0.0148117,0.0,0.0,0.0],[-0.0793521,-0.1116373,0.0013025,-0.0435285,-0.0976018,0.0716823,0.0,0.0],[-0.0284956,-0.0010264,-0.5842078,-0.005049,0.0258936,-0.2349247,0.276728,0.0],[0.0884517,-0.0395804,0.0210862,-0.1103282,0.0090029,-0.0116614,0.0976872,0.137186]],"kr_inv_ref":192,"diag":{"pseudo_r2":0.3369,"aic":269.93,"hl_p":0.3496,"max_vif":9.06,"auc":0.87,"epv":16.0}}},"rows":[[1,4.589,19.9,27,3,0,3.52,3.0],[0,0.453,12.1,26,2,0,2.82,2.4],[0,1.936,12.4,22,1,0,2.04,2.7],[1,4.417,25.7,25,4,0,4.04,3.7],[1,4.462,7.2,21,2,0,2.68,2.6],[1,4.417,11.4,22,2,0,3.53,2.1],[0,1.258,19.1,22,3,1,4.27,3.2],[0,1.089,32.7,23,2,1,1.5,2.0],[1,3.729,17.7,24,2,0,3.41,2.5],[0,0.759,19.2,25,2,0,2.76,3.4],[1,8.311,17.1,30,2,0,2.3,2.6],[0,0.786,26.4,26,2,0,2.63,3.1],[1,5.348,17.5,20,2,0,4.1,2.5],[0,1.044,16.6,23,3,1,3.79,2.4],[0,0.533,31.3,31,3,0,2.46,3.2],[1,3.646,11.9,24,2,1,3.13,3.1],[0,0.863,23.6,31,4,0,4.14,3.1],[0,2.137,17.9,23,2,1,2.38,2.4],[0,0.318,12.7,21,1,0,2.44,2.6],[0,0.807,24.4,20,2,0,1.67,3.2],[1,2.671,15.4,28,1,0,3.44,3.1],[1,3.963,15.1,21,3,0,4.27,2.1],[0,0.467,18.2,29,1,0,3.02,2.2],[0,1.168,37.0,23,3,0,3.23,3.5],[0,0.929,32.3,31,3,0,1.99,2.6],[1,4.417,31.3,28,4,0,3.89,3.5],[1,3.146,14.8,20,2,0,3.59,2.7],[0,0.483,21.4,22,2,0,3.14,2.2],[1,1.861,10.5,20,2,0,4.38,2.2],[1,6.109,42.2,34,3,1,2.14,2.9],[0,1.516,40.2,27,3,0,1.53,3.0],[0,0.768,30.0,22,2,0,2.18,3.4],[1,6.969,14.3,26,1,1,3.11,2.8],[1,4.08,27.1,26,3,0,3.19,3.2],[1,6.071,23.7,24,2,1,1.54,2.0],[1,7.593,19.9,23,2,1,2.42,2.3],[0,0.562,16.6,22,2,0,4.65,2.8],[0,0.512,9.8,19,2,0,2.35,3.1],[1,4.971,12.7,24,3,1,1.51,1.5],[0,0.719,17.9,22,2,0,4.86,3.5],[1,8.017,9.7,20,2,1,4.81,3.3],[0,1.248,30.8,26,2,0,3.57,3.1],[0,0.775,24.6,24,2,0,3.28,2.8],[1,6.709,29.5,29,4,1,2.71,2.5],[0,0.523,14.0,23,2,0,4.02,2.5],[0,0.723,17.4,24,1,0,2.28,2.2],[1,4.157,19.1,22,2,0,3.36,2.1],[0,0.901,33.2,34,2,0,2.17,3.5],[0,0.399,12.0,21,1,0,1.98,2.5],[0,0.914,24.1,27,2,0,4.21,2.4],[0,1.579,29.2,25,2,1,3.59,2.8],[0,0.983,21.9,21,1,0,2.45,3.4],[0,1.916,25.9,26,2,0,2.63,2.8],[0,1.034,32.0,22,2,0,1.96,3.0],[1,4.765,23.8,27,2,1,3.47,3.2],[0,0.569,18.3,25,3,0,1.69,2.7],[1,3.787,5.6,20,1,0,2.77,1.5],[0,0.729,9.4,22,2,0,4.29,2.3],[0,0.824,12.6,21,2,0,3.55,3.1],[0,0.551,26.0,24,2,0,2.32,2.9],[0,0.609,5.8,19,1,0,1.36,2.5],[1,4.417,17.2,23,2,1,3.29,2.5],[0,0.826,23.0,26,1,0,2.96,2.3],[1,4.864,23.6,34,3,0,2.39,2.4],[0,1.125,30.0,21,2,0,1.78,2.8],[1,7.415,16.8,27,2,1,3.49,2.9],[1,4.417,18.2,24,3,1,3.69,2.9],[0,0.633,22.6,22,2,0,3.02,3.3],[1,6.441,29.3,27,2,0,1.53,2.7],[0,0.935,28.8,25,2,1,1.68,2.4],[0,0.415,9.3,22,2,0,2.54,3.0],[0,0.816,28.2,27,1,0,2.3,3.3],[0,0.768,8.7,26,1,0,1.0,2.7],[1,2.199,10.0,23,2,0,3.17,2.3],[1,4.294,9.2,29,2,0,2.29,2.7],[0,0.896,24.9,26,4,0,3.12,3.6],[1,4.196,28.5,30,3,1,4.1,2.7],[0,1.01,21.55,31,3,0,3.06,2.4],[1,6.07,21.1,30,3,1,2.93,2.1],[1,3.729,12.0,25,1,0,3.1,2.9],[1,3.565,17.6,22,2,0,3.5,2.0],[0,0.558,11.3,20,1,0,3.51,3.1],[1,6.126,13.4,24,2,0,2.72,2.6],[0,0.76,33.7,27,2,0,3.7,2.6],[0,1.139,17.5,22,1,0,1.57,2.4],[0,1.065,29.7,28,4,0,3.23,2.7],[0,0.494,13.7,21,2,0,2.09,2.8],[1,6.261,17.7,24,3,1,3.16,2.5],[1,3.915,17.4,24,3,0,2.59,2.4],[1,4.915,9.0,22,2,0,2.74,2.5],[0,0.364,7.6,20,3,0,3.18,2.7],[1,2.052,26.7,29,3,0,4.96,2.9],[1,2.316,16.4,25,2,0,2.55,2.4],[0,1.056,17.9,25,2,1,1.02,2.3],[1,3.106,19.3,23,3,0,2.6,2.4],[1,3.944,19.3,26,1,0,1.9,2.4],[1,5.267,29.2,24,3,0,4.4,2.6],[0,0.796,26.0,30,2,0,1.9,3.1],[1,2.709,12.0,26,2,0,2.76,2.6],[1,4.345,15.1,25,2,0,4.28,3.4],[0,0.766,25.1,22,3,0,2.69,3.0],[1,5.186,17.5,23,2,0,3.51,2.2],[1,6.782,21.6,23,1,1,3.37,2.4],[0,0.768,16.6,24,1,0,3.24,2.9],[0,0.747,19.5,24,3,0,2.28,1.9],[1,5.985,17.0,20,2,0,2.27,2.3],[1,3.625,14.7,25,3,0,3.35,3.2],[1,4.243,28.0,31,3,0,3.75,3.0],[0,0.743,16.0,24,2,0,3.11,3.6],[1,6.186,32.9,25,2,0,3.61,2.8],[1,5.67,21.8,23,3,0,3.26,2.5],[1,5.38,20.9,28,3,0,2.37,2.8],[0,0.768,21.55,28,3,0,2.82,3.4],[1,2.487,16.2,20,2,0,3.59,3.6],[1,1.632,5.5,20,1,0,3.11,2.1],[0,0.569,23.6,20,2,0,2.68,2.1],[0,0.311,16.9,20,2,0,3.44,3.4],[0,0.859,24.1,23,2,0,3.38,3.3],[1,6.166,42.9,29,3,0,2.33,3.1],[0,0.805,19.6,21,2,0,2.74,3.6],[1,4.152,25.2,22,3,0,1.87,2.1],[1,5.418,15.3,21,2,0,4.2,2.8],[1,7.281,20.3,26,2,1,4.3,2.5],[0,0.786,12.7,24,2,0,2.29,2.4],[0,0.986,19.3,27,3,0,3.13,3.3],[0,0.531,20.5,20,2,0,3.92,3.4],[1,4.41,16.2,24,3,1,3.22,1.8],[1,4.417,12.1,24,2,1,2.8,1.5],[0,0.773,20.9,30,2,0,2.17,2.6],[1,4.177,21.2,24,3,0,2.22,3.4],[0,0.914,27.1,21,2,0,2.79,3.5],[1,4.541,18.4,26,3,0,2.83,2.5],[0,0.768,26.0,22,3,0,3.67,3.0],[0,0.573,12.6,21,1,0,1.0,1.8],[1,10.746,35.0,22,4,1,4.31,3.7],[0,1.106,26.2,29,3,0,3.93,2.6],[0,0.762,28.7,24,3,0,3.06,2.5],[1,4.342,33.1,35,3,0,3.37,2.6],[0,0.768,11.8,23,2,0,3.04,1.7],[0,0.849,26.8,20,3,0,3.62,3.1],[1,4.86,30.4,23,3,0,2.91,2.5],[0,0.659,14.8,20,2,0,2.4,2.8],[1,4.417,15.2,26,3,1,3.69,2.6],[1,3.936,15.7,22,2,0,2.77,3.6],[0,0.768,11.8,21,2,1,2.97,2.1],[0,0.622,17.8,25,3,0,2.9,3.0],[0,1.313,24.3,30,4,1,2.73,2.8],[1,5.212,14.7,27,2,0,3.79,2.9],[1,6.385,17.7,25,2,0,3.86,2.8],[1,4.408,29.1,30,3,0,2.82,2.0],[0,1.147,38.3,26,3,0,2.78,4.3],[0,1.351,21.55,20,1,0,1.77,2.4],[1,6.277,25.5,24,3,0,3.41,3.0],[0,1.658,42.2,31,4,1,4.43,4.4],[1,2.208,13.1,21,2,0,3.9,2.8],[0,0.768,32.4,27,3,0,1.0,3.0],[0,0.669,20.8,22,2,0,2.69,2.0],[0,1.248,33.3,30,2,0,2.85,2.5],[1,8.794,35.8,30,2,1,3.91,3.6],[1,4.166,12.0,23,2,0,2.13,2.1],[0,0.441,13.3,23,2,0,3.58,3.1],[0,0.526,24.0,29,3,0,2.44,2.2],[0,1.435,58.4,34,4,0,2.05,3.9],[0,0.635,21.1,22,3,0,1.01,2.7],[1,3.923,26.6,31,2,1,1.0,3.2],[1,5.302,14.7,22,2,0,3.46,2.4],[0,0.911,27.7,25,2,0,2.5,3.0],[1,6.105,17.7,23,2,0,2.52,1.9],[0,0.963,20.6,22,2,1,3.38,4.2],[0,0.559,21.3,21,2,0,2.98,2.8],[1,5.304,20.5,20,3,0,4.36,3.0],[0,0.761,11.0,21,1,1,4.36,2.6],[1,2.816,10.6,19,1,0,2.7,1.8],[1,3.895,12.5,25,2,0,2.62,3.1],[1,3.901,14.5,27,2,0,3.06,1.9],[0,0.952,16.7,29,2,0,2.2,2.6],[1,5.258,14.5,21,1,0,4.76,2.5],[0,0.768,34.1,27,3,0,1.44,2.8],[0,0.679,14.0,21,1,0,4.18,3.2],[0,0.681,15.6,19,2,0,3.13,2.8],[1,4.862,28.7,40,2,0,1.39,2.6],[0,0.429,18.8,32,3,0,3.46,2.0],[0,2.07,26.0,22,2,0,2.47,2.7],[1,4.401,17.7,31,3,1,3.6,3.4],[0,0.837,25.1,24,1,0,2.27,3.1],[0,0.911,21.55,20,2,0,4.0,2.6],[1,3.414,5.5,22,1,1,2.85,2.1],[1,5.706,16.9,27,2,0,3.69,3.2],[0,0.755,25.7,24,3,0,4.39,3.3],[1,4.417,19.7,23,3,0,2.84,2.1],[1,2.237,6.9,22,1,0,3.69,2.2],[1,4.613,19.4,22,2,1,2.36,2.4],[0,0.793,26.7,36,3,0,2.07,3.3],[1,2.481,9.1,24,1,1,4.54,2.7],[1,6.586,25.2,31,2,1,3.97,2.5],[0,0.553,37.1,36,4,0,2.2,3.0],[1,3.382,21.6,25,2,0,2.81,2.1],[1,6.514,28.8,33,2,1,2.69,3.8],[0,0.591,20.5,22,3,0,3.19,2.6],[1,4.417,15.1,24,2,0,1.0,1.6],[1,4.262,19.5,23,1,1,4.58,4.3],[0,0.821,21.9,24,3,0,4.4,4.0],[1,5.661,25.0,27,3,0,3.15,2.7],[0,0.696,17.8,21,1,0,2.3,1.7],[0,0.847,10.0,24,2,0,3.34,2.6],[1,4.059,21.6,28,2,1,2.72,1.6],[0,0.946,25.5,23,4,0,3.97,3.0],[1,8.53,14.2,22,2,1,4.49,1.8],[1,3.31,13.4,20,3,0,2.55,3.2],[0,0.964,31.5,35,3,0,2.76,2.5],[1,6.545,12.6,22,2,0,2.53,2.7],[1,9.606,44.4,27,3,1,1.58,2.5],[1,5.124,17.8,26,2,0,2.86,3.0],[1,3.708,20.0,25,3,0,3.27,2.8],[0,0.758,33.1,33,3,0,3.4,2.1],[1,4.909,17.7,31,1,0,2.27,3.0],[1,4.251,16.1,23,3,0,4.17,2.4],[1,4.417,19.4,26,2,0,3.82,2.3],[1,6.538,11.8,24,3,0,2.44,2.7],[0,0.879,22.6,25,2,0,1.95,2.7],[1,3.167,10.2,21,1,0,4.02,1.9],[0,0.615,17.3,21,1,0,3.78,3.7],[1,4.68,14.7,27,1,0,1.9,3.6],[1,2.823,17.2,24,3,0,3.59,2.7],[1,4.124,18.1,24,2,1,3.32,2.8],[0,0.89,21.1,25,2,0,1.46,2.4],[1,4.43,17.6,24,3,0,2.43,2.0],[0,0.917,20.0,25,2,0,1.83,3.1],[0,0.356,15.7,26,2,0,1.9,2.9],[0,0.53,21.7,23,3,0,2.87,2.3],[1,1.869,18.3,24,3,1,3.69,2.2],[1,4.389,27.4,27,3,1,4.8,2.6],[0,0.621,15.5,23,2,0,2.46,3.3],[0,0.593,10.4,20,1,0,4.1,3.3],[1,4.424,13.8,23,3,1,3.22,2.4],[0,0.829,21.0,22,3,0,2.61,2.1],[1,5.76,17.8,24,3,0,2.27,2.3],[0,0.743,11.2,20,2,0,3.73,2.6],[1,5.577,26.2,24,2,0,3.72,3.6],[1,4.417,23.8,25,2,0,3.18,2.7],[0,0.747,37.5,30,2,0,3.48,3.8],[0,1.364,40.6,26,3,0,3.12,3.1],[1,3.065,20.7,24,1,0,1.79,2.4],[1,4.417,14.3,23,2,1,2.47,3.2],[1,2.837,23.2,25,2,0,3.68,3.5],[1,3.535,11.6,22,2,0,3.78,2.8],[0,0.543,21.9,21,2,0,2.66,3.7],[0,0.863,18.0,26,2,0,2.21,2.4],[1,4.526,29.5,32,2,0,3.61,3.3],[0,0.666,26.8,29,2,0,3.05,3.2],[0,0.523,37.8,26,2,0,2.92,3.2],[0,0.811,17.1,22,3,0,3.64,2.8],[1,4.098,10.6,19,2,1,5.0,3.4],[1,5.901,18.3,25,2,1,3.1,3.3],[1,5.401,13.7,22,1,1,3.37,1.7],[1,3.409,16.4,23,2,0,3.11,2.5],[1,3.343,17.7,21,1,0,2.68,2.9],[0,0.823,31.7,27,3,0,3.39,2.9],[1,2.878,15.6,26,3,0,3.86,2.6],[1,4.441,34.0,27,2,0,1.59,3.1],[1,2.627,24.3,26,3,0,3.97,3.0],[0,1.221,72.8,40,3,0,1.0,3.2],[0,0.529,14.7,19,1,0,3.14,3.2],[1,2.232,14.0,29,2,0,3.28,2.5],[0,0.565,12.2,21,1,0,2.05,2.1],[0,0.843,28.5,30,2,0,1.4,2.5],[1,9.474,38.3,31,3,1,2.11,2.2],[1,5.373,26.2,25,2,0,2.62,1.6],[0,1.128,25.3,32,2,0,1.35,2.8],[1,4.417,14.5,23,1,0,3.33,2.6],[0,0.642,32.0,26,3,0,3.61,2.7],[1,5.112,27.0,25,3,1,3.75,2.5],[0,0.338,12.8,26,2,0,4.49,2.6],[0,0.633,22.8,23,2,0,2.23,2.2],[0,0.554,21.55,22,3,0,3.34,3.4],[1,3.741,31.6,25,2,0,3.92,3.6],[1,8.097,8.8,19,1,1,3.18,1.6],[1,4.546,24.6,25,2,0,1.93,2.7],[1,1.701,11.5,27,4,0,2.62,2.2],[1,3.623,16.9,23,2,0,1.79,1.7],[1,3.86,28.9,24,2,0,3.73,2.2],[0,0.438,23.4,21,2,0,4.88,3.8],[0,0.671,27.1,41,4,0,2.01,2.4],[0,0.455,15.1,20,1,0,3.47,4.1],[1,4.167,30.0,33,4,0,2.48,2.2],[0,0.532,21.4,26,2,0,3.05,3.4]]}},"scorecard":[{"dim":"1. Research Alignment","score":7.5,"criterion":"8-10: Answers all objectives & What-if 1-3; 6-7: Minor omitted Ch.2 terms","evidence":"Answers WTP, CS, What-if 1-3 & BKK vs Prov directly; however Ch. 3 Opt 1 omits Ch. 2 Eq. 2.29 Fandom_Sm, Loss Aversion kink (max(0,B-Pref)), Bid×Region interaction, and empirical supply break-even (F_reg Eq. 2.20).","cause":"Model Specification / Research Design"},{"dim":"2. Data Compatibility","score":8.5,"criterion":"8-10: MC Conv >=98%, VIF <5; 6-7: Conv 85-97% or VIF 5-10","evidence":"M1 MC Conv: S1=100.0%, S2=100.0%, S3=100.0%; M2 Split min Conv (S1)=100.0%; Max VIF: S1=3.53, S2=4.79, S3=4.76 (ImplicitCost–Region correlation!).","cause":"Research Design (Region–ImplicitCost Collinearity / Split N=150)"},{"dim":"3. Computational Correctness","score":9.5,"criterion":"8-10: All 8 unit tests PASS, quad diff <1e-6 THB, zero leakage","evidence":"8/8 unit tests PASS; max_abs_diff = 1.36e-12 THB; max |z-diff| = 1.30; SHA-256 checksum & zero `_GT_` leakage verified.","cause":"Python Code (Verified Clean)"},{"dim":"4. Statistical / Quantitative Validity","score":8.5,"criterion":"8-10: S1 Rel.Bias <=±10%, Cov 92-97%, VIF <5, HL p>=0.05","evidence":"S1 M1 Rel.Bias: β1=+3.1%, β2=+6.0%, WTP_BKK=+0.4%, WTP_Prov=+0.2%; 95% CI Cov: β1=94.0%, β2=94.0%; HL p=0.473, VIF=3.53.","cause":"Ideal DGP Matches Logit Assumptions"},{"dim":"5. Robustness","score":4.5,"criterion":"8-10: S2 Rel.Bias <=±15%; 6-7: S2 15-30% & S3 degradation flagged","evidence":"S2 M1 Rel.Bias: β1=+45.6%, WTP_BKK=+7.3%, WTP_Prov=+7.2% (omits Fandom_Sm & Loss Aversion); S3 M1 Rel.Bias: β1=+15.5%, WTP_Prov=+5.8%, dCS_S3_Prov=-17.2% (Zero-WTP spike ~20%, endogeneity, Student-t).","cause":"Model Specification & Methodology Limits (Single-bounded Logit vs Spike/Endogeneity)"},{"dim":"6. Interpretability","score":8.0,"criterion":"8-10: Clear THB WTP/dCS, elasticity, region gap & caveats","evidence":"Outputs convert cleanly to THB/person/concert, elasticity, and ΔQ_sim (percentage points) comparing BKK vs Provincial; Statistical vs Economic significance and Synthetic Data limits clearly separated. Minor caveat: Log-sum assumes constant β1, requiring piecewise formula when Loss Aversion is included.","cause":"Strong — Minor Piecewise Extension Needed for Ch.2 Eq.2.29"}],"unit_tests":[{"id":"T1","name":"Analytical vs Numerical Quad Integration","metric":"max_abs_diff = 1.36e-12 THB","threshold":"< 1e-6 THB","status":"PASS"},{"id":"T2","name":"Large-Sample Consistency (N=10,000 MLE)","metric":"max |z-diff| = 1.30","threshold":"< 3.5 SE","status":"PASS"},{"id":"T3","name":"MLE Convergence & Covariance PD (N=10k)","metric":"conv=True, PD=True","threshold":"True & True","status":"PASS"},{"id":"T4","name":"Turnbull PAVA Monotonicity & LB Ordering","metric":"mono=True, TB=2900 vs Logit=3446","threshold":"mono & TB <= E[WTP+]","status":"PASS"},{"id":"T5","name":"Data Integrity SHA-256 Checksum","metric":"6 files verified","threshold":"All match","status":"PASS"},{"id":"T6","name":"Zero Data-Leakage Structural Audit","metric":"no_GT_cols=True, no_GT_args=True","threshold":"True & True","status":"PASS"},{"id":"T7","name":"Corrupted Input Validation Catch","metric":"3 errors caught","threshold":">= 3 caught","status":"PASS"},{"id":"T8","name":"Economic Sign & Regional Boundary Check","metric":"S1<0, S2<0, S3Prov>0, S3BKK=0 => True","threshold":"All True","status":"PASS"}],"mc_summary":[{"sc":"S1_Ideal","model":"M1_Pooled","metric":"beta1 (Bid)","valid":200,"conv":100.0,"true_m":0.75,"est_m":0.773,"rel_bias":3.1,"rmse":0.111,"cov95":94.0},{"sc":"S1_Ideal","model":"M1_Pooled","metric":"beta2 (ImplicitCost)","valid":200,"conv":100.0,"true_m":0.75,"est_m":0.795,"rel_bias":6.0,"rmse":0.197,"cov95":94.0},{"sc":"S1_Ideal","model":"M1_Pooled","metric":"E[WTP+] BKK (THB)","valid":200,"conv":100.0,"true_m":3789.875,"est_m":3803.235,"rel_bias":0.4,"rmse":234.297,"cov95":null},{"sc":"S1_Ideal","model":"M1_Pooled","metric":"E[WTP+] Prov (THB)","valid":200,"conv":100.0,"true_m":2960.548,"est_m":2967.605,"rel_bias":0.2,"rmse":237.712,"cov95":null},{"sc":"S1_Ideal","model":"M1_Pooled","metric":"dCS S1 +20% Bid BKK","valid":200,"conv":100.0,"true_m":-341.508,"est_m":-342.528,"rel_bias":-0.3,"rmse":26.945,"cov95":null},{"sc":"S1_Ideal","model":"M1_Pooled","metric":"dCS S1 +20% Bid Prov","valid":200,"conv":100.0,"true_m":-248.056,"est_m":-248.275,"rel_bias":-0.1,"rmse":25.752,"cov95":null},{"sc":"S1_Ideal","model":"M1_Pooled","metric":"dCS S2 +25% Imp BKK","valid":200,"conv":100.0,"true_m":-156.194,"est_m":-161.284,"rel_bias":-3.3,"rmse":37.885,"cov95":null},{"sc":"S1_Ideal","model":"M1_Pooled","metric":"dCS S2 +25% Imp Prov","valid":200,"conv":100.0,"true_m":-315.984,"est_m":-321.36,"rel_bias":-1.7,"rmse":64.534,"cov95":null},{"sc":"S1_Ideal","model":"M1_Pooled","metric":"dCS S3 -60% Imp Prov","valid":200,"conv":100.0,"true_m":1391.382,"est_m":1450.484,"rel_bias":4.2,"rmse":398.723,"cov95":null},{"sc":"S1_Ideal","model":"M3_Integrated","metric":"beta1 (Bid, BKK)","valid":200,"conv":100.0,"true_m":0.75,"est_m":0.794,"rel_bias":5.9,"rmse":0.292,"cov95":96.5},{"sc":"S1_Ideal","model":"M3_Integrated","metric":"beta2 (ImplicitCost)","valid":200,"conv":100.0,"true_m":0.75,"est_m":0.792,"rel_bias":5.5,"rmse":0.203,"cov95":null},{"sc":"S1_Ideal","model":"M3_Integrated","metric":"beta3 (Loss Aversion)","valid":200,"conv":100.0,"true_m":0.0,"est_m":-0.031,"rel_bias":null,"rmse":0.325,"cov95":null},{"sc":"S1_Ideal","model":"M3_Integrated","metric":"delta (Bid x Region)","valid":200,"conv":100.0,"true_m":0.0,"est_m":0.007,"rel_bias":null,"rmse":0.208,"cov95":null},{"sc":"S1_Ideal","model":"M3_Integrated","metric":"gamma_Sm (Fandom)","valid":200,"conv":100.0,"true_m":0.0,"est_m":-0.002,"rel_bias":null,"rmse":0.18,"cov95":null},{"sc":"S1_Ideal","model":"M3_Integrated","metric":"E[WTP+] BKK (THB)","valid":200,"conv":100.0,"true_m":3789.875,"est_m":3818.944,"rel_bias":0.8,"rmse":259.611,"cov95":null},{"sc":"S1_Ideal","model":"M3_Integrated","metric":"E[WTP+] Prov (THB)","valid":200,"conv":100.0,"true_m":2960.548,"est_m":2978.572,"rel_bias":0.6,"rmse":253.931,"cov95":null},{"sc":"S1_Ideal","model":"M3_Integrated","metric":"dCS S1 +20% Bid BKK","valid":200,"conv":100.0,"true_m":-341.508,"est_m":-341.007,"rel_bias":0.1,"rmse":31.243,"cov95":null},{"sc":"S1_Ideal","model":"M3_Integrated","metric":"dCS S1 +20% Bid Prov","valid":200,"conv":100.0,"true_m":-248.056,"est_m":-247.002,"rel_bias":0.4,"rmse":28.837,"cov95":null},{"sc":"S1_Ideal","model":"M3_Integrated","metric":"dCS S3 -60% Imp Prov","valid":200,"conv":100.0,"true_m":1391.382,"est_m":1471.648,"rel_bias":5.8,"rmse":458.804,"cov95":null},{"sc":"S2_Realistic","model":"M1_Pooled","metric":"beta1 (Bid)","valid":200,"conv":100.0,"true_m":0.78,"est_m":1.136,"rel_bias":45.6,"rmse":0.38,"cov95":16.0},{"sc":"S2_Realistic","model":"M1_Pooled","metric":"beta2 (ImplicitCost)","valid":200,"conv":100.0,"true_m":0.6,"est_m":0.446,"rel_bias":-25.7,"rmse":0.231,"cov95":81.0},{"sc":"S2_Realistic","model":"M1_Pooled","metric":"E[WTP+] BKK (THB)","valid":200,"conv":100.0,"true_m":3532.742,"est_m":3792.307,"rel_bias":7.3,"rmse":333.558,"cov95":null},{"sc":"S2_Realistic","model":"M1_Pooled","metric":"E[WTP+] Prov (THB)","valid":200,"conv":100.0,"true_m":3132.888,"est_m":3358.542,"rel_bias":7.2,"rmse":293.696,"cov95":null},{"sc":"S2_Realistic","model":"M1_Pooled","metric":"dCS S1 +20% Bid BKK","valid":200,"conv":100.0,"true_m":-352.891,"est_m":-370.855,"rel_bias":-5.1,"rmse":37.746,"cov95":null},{"sc":"S2_Realistic","model":"M1_Pooled","metric":"dCS S1 +20% Bid Prov","valid":200,"conv":100.0,"true_m":-294.501,"est_m":-305.09,"rel_bias":-3.6,"rmse":30.862,"cov95":null},{"sc":"S2_Realistic","model":"M1_Pooled","metric":"dCS S2 +25% Imp BKK","valid":200,"conv":100.0,"true_m":-65.42,"est_m":-55.412,"rel_bias":15.3,"rmse":23.487,"cov95":null},{"sc":"S2_Realistic","model":"M1_Pooled","metric":"dCS S2 +25% Imp Prov","valid":200,"conv":100.0,"true_m":-201.991,"est_m":-210.254,"rel_bias":-4.1,"rmse":65.994,"cov95":null},{"sc":"S2_Realistic","model":"M1_Pooled","metric":"dCS S3 -60% Imp Prov","valid":200,"conv":100.0,"true_m":706.577,"est_m":734.149,"rel_bias":3.9,"rmse":294.333,"cov95":null},{"sc":"S2_Realistic","model":"M3_Integrated","metric":"beta1 (Bid, BKK)","valid":200,"conv":100.0,"true_m":0.78,"est_m":0.677,"rel_bias":-13.2,"rmse":0.358,"cov95":94.5},{"sc":"S2_Realistic","model":"M3_Integrated","metric":"beta2 (ImplicitCost)","valid":200,"conv":100.0,"true_m":0.6,"est_m":0.367,"rel_bias":-38.8,"rmse":0.291,"cov95":null},{"sc":"S2_Realistic","model":"M3_Integrated","metric":"beta3 (Loss Aversion)","valid":200,"conv":100.0,"true_m":0.45,"est_m":0.555,"rel_bias":23.4,"rmse":0.423,"cov95":null},{"sc":"S2_Realistic","model":"M3_Integrated","metric":"delta (Bid x Region)","valid":200,"conv":100.0,"true_m":0.18,"est_m":0.165,"rel_bias":-8.3,"rmse":0.257,"cov95":null},{"sc":"S2_Realistic","model":"M3_Integrated","metric":"gamma_Sm (Fandom)","valid":200,"conv":100.0,"true_m":0.55,"est_m":0.522,"rel_bias":-5.1,"rmse":0.204,"cov95":null},{"sc":"S2_Realistic","model":"M3_Integrated","metric":"E[WTP+] BKK (THB)","valid":195,"conv":100.0,"true_m":3532.972,"est_m":3753.166,"rel_bias":6.2,"rmse":307.698,"cov95":null},{"sc":"S2_Realistic","model":"M3_Integrated","metric":"E[WTP+] Prov (THB)","valid":195,"conv":100.0,"true_m":3132.65,"est_m":3332.349,"rel_bias":6.4,"rmse":272.565,"cov95":null},{"sc":"S2_Realistic","model":"M3_Integrated","metric":"dCS S1 +20% Bid BKK","valid":195,"conv":100.0,"true_m":-352.935,"est_m":-382.591,"rel_bias":-8.4,"rmse":45.203,"cov95":null},{"sc":"S2_Realistic","model":"M3_Integrated","metric":"dCS S1 +20% Bid Prov","valid":195,"conv":100.0,"true_m":-294.429,"est_m":-325.399,"rel_bias":-10.5,"rmse":44.099,"cov95":null},{"sc":"S2_Realistic","model":"M3_Integrated","metric":"dCS S3 -60% Imp Prov","valid":195,"conv":100.0,"true_m":706.574,"est_m":510.43,"rel_bias":-27.8,"rmse":304.928,"cov95":null},{"sc":"S3_Adverse","model":"M1_Pooled","metric":"beta1 (Bid)","valid":200,"conv":100.0,"true_m":0.8,"est_m":0.924,"rel_bias":15.5,"rmse":0.17,"cov95":85.0},{"sc":"S3_Adverse","model":"M1_Pooled","metric":"beta2 (ImplicitCost)","valid":200,"conv":100.0,"true_m":0.65,"est_m":0.298,"rel_bias":-54.1,"rmse":0.386,"cov95":39.0},{"sc":"S3_Adverse","model":"M1_Pooled","metric":"E[WTP+] BKK (THB)","valid":200,"conv":100.0,"true_m":3881.457,"est_m":4132.685,"rel_bias":6.5,"rmse":315.972,"cov95":null},{"sc":"S3_Adverse","model":"M1_Pooled","metric":"E[WTP+] Prov (THB)","valid":200,"conv":100.0,"true_m":2698.518,"est_m":2854.755,"rel_bias":5.8,"rmse":252.611,"cov95":null},{"sc":"S3_Adverse","model":"M1_Pooled","metric":"dCS S1 +20% Bid BKK","valid":200,"conv":100.0,"true_m":-445.09,"est_m":-398.914,"rel_bias":10.4,"rmse":53.077,"cov95":null},{"sc":"S3_Adverse","model":"M1_Pooled","metric":"dCS S1 +20% Bid Prov","valid":200,"conv":100.0,"true_m":-297.089,"est_m":-232.008,"rel_bias":21.9,"rmse":69.778,"cov95":null},{"sc":"S3_Adverse","model":"M1_Pooled","metric":"dCS S2 +25% Imp BKK","valid":200,"conv":100.0,"true_m":-69.421,"est_m":-47.761,"rel_bias":31.2,"rmse":33.25,"cov95":null},{"sc":"S3_Adverse","model":"M1_Pooled","metric":"dCS S2 +25% Imp Prov","valid":200,"conv":100.0,"true_m":-185.979,"est_m":-135.052,"rel_bias":27.4,"rmse":81.519,"cov95":null},{"sc":"S3_Adverse","model":"M1_Pooled","metric":"dCS S3 -60% Imp Prov","valid":200,"conv":100.0,"true_m":571.441,"est_m":473.074,"rel_bias":-17.2,"rmse":290.693,"cov95":null},{"sc":"S3_Adverse","model":"M3_Integrated","metric":"beta1 (Bid, BKK)","valid":200,"conv":100.0,"true_m":0.8,"est_m":0.161,"rel_bias":-79.9,"rmse":0.715,"cov95":46.5},{"sc":"S3_Adverse","model":"M3_Integrated","metric":"beta2 (ImplicitCost)","valid":200,"conv":100.0,"true_m":0.65,"est_m":0.226,"rel_bias":-65.3,"rmse":0.448,"cov95":null},{"sc":"S3_Adverse","model":"M3_Integrated","metric":"beta3 (Loss Aversion)","valid":200,"conv":100.0,"true_m":0.7,"est_m":1.016,"rel_bias":45.1,"rmse":0.483,"cov95":null},{"sc":"S3_Adverse","model":"M3_Integrated","metric":"delta (Bid x Region)","valid":200,"conv":100.0,"true_m":0.22,"est_m":0.096,"rel_bias":-56.5,"rmse":0.249,"cov95":null},{"sc":"S3_Adverse","model":"M3_Integrated","metric":"gamma_Sm (Fandom)","valid":200,"conv":100.0,"true_m":0.6,"est_m":0.359,"rel_bias":-40.1,"rmse":0.321,"cov95":null},{"sc":"S3_Adverse","model":"M3_Integrated","metric":"E[WTP+] BKK (THB)","valid":128,"conv":100.0,"true_m":3886.332,"est_m":4037.012,"rel_bias":3.9,"rmse":242.911,"cov95":null},{"sc":"S3_Adverse","model":"M3_Integrated","metric":"E[WTP+] Prov (THB)","valid":128,"conv":100.0,"true_m":2692.159,"est_m":2745.884,"rel_bias":2.0,"rmse":205.479,"cov95":null},{"sc":"S3_Adverse","model":"M3_Integrated","metric":"dCS S1 +20% Bid BKK","valid":128,"conv":100.0,"true_m":-445.799,"est_m":-425.76,"rel_bias":4.5,"rmse":33.729,"cov95":null},{"sc":"S3_Adverse","model":"M3_Integrated","metric":"dCS S1 +20% Bid Prov","valid":128,"conv":100.0,"true_m":-296.038,"est_m":-264.582,"rel_bias":10.6,"rmse":41.362,"cov95":null},{"sc":"S3_Adverse","model":"M3_Integrated","metric":"dCS S3 -60% Imp Prov","valid":128,"conv":100.0,"true_m":569.593,"est_m":313.574,"rel_bias":-44.9,"rmse":323.598,"cov95":null}],"wtp_benchmarks":[{"sc":"S1_Ideal","model":"B3_Turnbull_PAVA","group":"Overall","mean":2900.0,"lo":2608.0,"hi":3192.0,"note":"Non-parametric lower bound"},{"sc":"S1_Ideal","model":"B3_Turnbull_PAVA","group":"BKK","mean":3320.0,"lo":2971.1,"hi":3668.9,"note":"Non-parametric lower bound"},{"sc":"S1_Ideal","model":"B3_Turnbull_PAVA","group":"Provincial","mean":2480.0,"lo":2033.2,"hi":2926.8,"note":"Non-parametric lower bound"},{"sc":"S1_Ideal","model":"M1_Pooled","group":"Overall","mean":3446.2,"lo":3154.2,"hi":3815.5,"note":"ε_B=-0.85, ε_C=-0.88, KR_inv=0"},{"sc":"S1_Ideal","model":"M1_Pooled","group":"BKK","mean":3861.5,"lo":3396.8,"hi":4355.9,"note":"ε_B=-0.77, ε_C=-0.37, KR_inv=0"},{"sc":"S1_Ideal","model":"M1_Pooled","group":"Provincial","mean":3030.9,"lo":2630.7,"hi":3540.5,"note":"ε_B=-0.95, ε_C=-1.56, KR_inv=0"},{"sc":"S1_Ideal","model":"M3_Integrated","group":"Overall","mean":3486.2,"lo":3172.3,"hi":3968.4,"note":"ε_B=-0.90, ε_C=-0.91, KR_inv=1"},{"sc":"S1_Ideal","model":"M3_Integrated","group":"BKK","mean":3903.6,"lo":3439.5,"hi":4560.8,"note":"ε_B=-0.80, ε_C=-0.38, KR_inv=1"},{"sc":"S1_Ideal","model":"M3_Integrated","group":"Provincial","mean":3068.8,"lo":2642.5,"hi":3726.9,"note":"ε_B=-1.02, ε_C=-1.61, KR_inv=1"},{"sc":"S2_Realistic","model":"B3_Turnbull_PAVA","group":"Overall","mean":3205.1,"lo":2943.9,"hi":3466.3,"note":"Non-parametric lower bound"},{"sc":"S2_Realistic","model":"B3_Turnbull_PAVA","group":"BKK","mean":3190.0,"lo":2806.7,"hi":3573.3,"note":"Non-parametric lower bound"},{"sc":"S2_Realistic","model":"B3_Turnbull_PAVA","group":"Provincial","mean":3230.0,"lo":2787.6,"hi":3672.4,"note":"Non-parametric lower bound"},{"sc":"S2_Realistic","model":"B4_Spike_MLE","group":"Overall","mean":3748.7,"lo":null,"hi":null,"note":"Obs Zero=2.4%, Pred Spike=2.4%"},{"sc":"S2_Realistic","model":"B4_Spike_MLE","group":"BKK","mean":3721.0,"lo":null,"hi":null,"note":"Obs Zero=2.0%, Pred Spike=2.5%"},{"sc":"S2_Realistic","model":"B4_Spike_MLE","group":"Provincial","mean":3775.9,"lo":null,"hi":null,"note":"Obs Zero=2.7%, Pred Spike=2.4%"},{"sc":"S2_Realistic","model":"M1_Pooled","group":"Overall","mean":3757.9,"lo":3494.6,"hi":4021.6,"note":"ε_B=-1.00, ε_C=-0.40, KR_inv=0"},{"sc":"S2_Realistic","model":"M1_Pooled","group":"BKK","mean":3729.0,"lo":3342.2,"hi":4079.8,"note":"ε_B=-1.04, ε_C=-0.12, KR_inv=0"},{"sc":"S2_Realistic","model":"M1_Pooled","group":"Provincial","mean":3786.2,"lo":3405.5,"hi":4199.5,"note":"ε_B=-0.96, ε_C=-0.68, KR_inv=0"},{"sc":"S2_Realistic","model":"M3_Integrated","group":"Overall","mean":3707.4,"lo":3407.3,"hi":3992.7,"note":"ε_B=-0.83, ε_C=-0.20, KR_inv=38"},{"sc":"S2_Realistic","model":"M3_Integrated","group":"BKK","mean":3662.3,"lo":3216.1,"hi":4085.3,"note":"ε_B=-0.80, ε_C=-0.06, KR_inv=38"},{"sc":"S2_Realistic","model":"M3_Integrated","group":"Provincial","mean":3751.6,"lo":3315.3,"hi":4138.2,"note":"ε_B=-0.85, ε_C=-0.33, KR_inv=38"},{"sc":"S3_Adverse","model":"B3_Turnbull_PAVA","group":"Overall","mean":2712.1,"lo":2417.3,"hi":3006.8,"note":"Non-parametric lower bound"},{"sc":"S3_Adverse","model":"B3_Turnbull_PAVA","group":"BKK","mean":3473.5,"lo":3110.5,"hi":3836.6,"note":"Non-parametric lower bound"},{"sc":"S3_Adverse","model":"B3_Turnbull_PAVA","group":"Provincial","mean":1972.2,"lo":1507.3,"hi":2437.2,"note":"Non-parametric lower bound"},{"sc":"S3_Adverse","model":"B4_Spike_MLE","group":"Overall","mean":3306.0,"lo":null,"hi":null,"note":"Obs Zero=19.6%, Pred Spike=17.4%"},{"sc":"S3_Adverse","model":"B4_Spike_MLE","group":"BKK","mean":4118.6,"lo":null,"hi":null,"note":"Obs Zero=13.5%, Pred Spike=10.0%"},{"sc":"S3_Adverse","model":"B4_Spike_MLE","group":"Provincial","mean":2515.8,"lo":null,"hi":null,"note":"Obs Zero=25.5%, Pred Spike=24.7%"},{"sc":"S3_Adverse","model":"M1_Pooled","group":"Overall","mean":3315.6,"lo":3029.6,"hi":3649.5,"note":"ε_B=-1.00, ε_C=-0.53, KR_inv=0"},{"sc":"S3_Adverse","model":"M1_Pooled","group":"BKK","mean":4116.0,"lo":3649.3,"hi":4600.7,"note":"ε_B=-0.73, ε_C=-0.12, KR_inv=0"},{"sc":"S3_Adverse","model":"M1_Pooled","group":"Provincial","mean":2537.3,"lo":2156.2,"hi":2949.2,"note":"ε_B=-1.49, ε_C=-1.29, KR_inv=0"},{"sc":"S3_Adverse","model":"M3_Integrated","group":"Overall","mean":3228.7,"lo":2955.2,"hi":3574.6,"note":"ε_B=-0.84, ε_C=-0.40, KR_inv=192"},{"sc":"S3_Adverse","model":"M3_Integrated","group":"BKK","mean":4070.3,"lo":3648.3,"hi":4523.5,"note":"ε_B=-0.56, ε_C=-0.08, KR_inv=192"},{"sc":"S3_Adverse","model":"M3_Integrated","group":"Provincial","mean":2410.4,"lo":2016.2,"hi":2919.4,"note":"ε_B=-1.32, ε_C=-0.95, KR_inv=192"}],"turnbull_curves":{"S1_Ideal":{"BKK":[[1500.0,0.96,0.96],[2500.0,0.6,0.6],[3500.0,0.6,0.6],[4500.0,0.28,0.28],[5500.0,0.24,0.24],[6500.0,0.16,0.16]],"Provincial":[[1500.0,0.72,0.72],[2500.0,0.48,0.48],[3500.0,0.48,0.48],[4500.0,0.2,0.2],[5500.0,0.16,0.16],[6500.0,0.08,0.08]]},"S2_Realistic":{"BKK":[[1500.0,0.88,0.88],[2500.0,0.72,0.72],[3500.0,0.5833,0.5833],[4500.0,0.4,0.4],[5500.0,0.125,0.125],[6500.0,0.0417,0.0417]],"Provincial":[[1500.0,0.84,0.86],[2500.0,0.88,0.86],[3500.0,0.64,0.64],[4500.0,0.32,0.32],[5500.0,0.04,0.06],[6500.0,0.08,0.06]]},"S3_Adverse":{"BKK":[[1500.0,0.8261,0.8298],[2500.0,0.8333,0.8298],[3500.0,0.619,0.619],[4500.0,0.4583,0.4583],[5500.0,0.28,0.28],[6500.0,0.0417,0.0417]],"Provincial":[[1500.0,0.6,0.6],[2500.0,0.44,0.44],[3500.0,0.4167,0.4167],[4500.0,0.1739,0.1739],[5500.0,0.0,0.0208],[6500.0,0.04,0.0208]]}},"cleaning":{"S1_Ideal":{"raw":300,"clean":300,"iqr_removed":0,"miss_inc":0,"miss_imp":0},"S2_Realistic":{"raw":300,"clean":297,"iqr_removed":3,"miss_inc":0,"miss_imp":0},"S3_Adverse":{"raw":300,"clean":286,"iqr_removed":14,"miss_inc":11,"miss_imp":21}}};
+
+// ==================== MATH & PRNG UTILITIES ====================
+function log1pExp(x) {
+  if (x > 30) return x;
+  if (x < -30) return Math.exp(x);
+  return x > 0 ? x + Math.log1p(Math.exp(-x)) : Math.log1p(Math.exp(x));
+}
+function expit(x) {
+  if (x >= 0) { const z = Math.exp(-x); return 1 / (1 + z); }
+  const z = Math.exp(x); return z / (1 + z);
+}
+function evalSurvivalCS(eta, betaB, betaLoss, bPriceK, refK) {
+  if (Math.abs(betaLoss) < 1e-12) {
+    return log1pExp(eta - betaB * bPriceK) / betaB;
+  }
+  const betaHi = betaB + betaLoss;
+  if (bPriceK >= refK) {
+    return log1pExp(eta - betaB * bPriceK - betaLoss * (bPriceK - refK)) / betaHi;
+  }
+  return (log1pExp(eta - betaB * bPriceK) - log1pExp(eta - betaB * refK)) / betaB
+       + log1pExp(eta - betaB * refK) / betaHi;
+}
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function() {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function gaussianRng(seed) {
+  const u = mulberry32(seed);
+  let spare = null;
+  return function() {
+    if (spare !== null) { const v = spare; spare = null; return v; }
+    let x = 0, y = 0;
+    while (x === 0) x = u();
+    while (y === 0) y = u();
+    const mag = Math.sqrt(-2.0 * Math.log(x));
+    spare = mag * Math.sin(2.0 * Math.PI * y);
+    return mag * Math.cos(2.0 * Math.PI * y);
+  };
+}
+function sampleMVN(mu, L, randn) {
+  const k = mu.length;
+  const z = new Array(k);
+  for (let i = 0; i < k; i++) z[i] = randn();
+  const out = new Array(k);
+  for (let i = 0; i < k; i++) {
+    let s = mu[i];
+    const row = L[i];
+    for (let j = 0; j <= i; j++) s += row[j] * z[j];
+    out[i] = s;
+  }
+  return out;
+}
+function percentile(sortedArr, p) {
+  if (!sortedArr.length) return NaN;
+  if (sortedArr.length === 1) return sortedArr[0];
+  const idx = (p / 100) * (sortedArr.length - 1);
+  const lo = Math.floor(idx), hi = Math.ceil(idx);
+  if (lo === hi) return sortedArr[lo];
+  return sortedArr[lo] + (sortedArr[hi] - sortedArr[lo]) * (idx - lo);
+}
+function fmtNum(v, dec = 0) {
+  if (!Number.isFinite(v)) return "—";
+  return v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+function fmtSigned(v, dec = 0) {
+  if (!Number.isFinite(v)) return "—";
+  const sign = v > 0 ? "+" : "";
+  return sign + fmtNum(v, dec);
+}
+
+// ==================== CORE ECONOMETRIC ENGINE ====================
+// Row format: [reg, imp_k, inc_k, age, edu, mp, sm, ref_k]
+function evaluateParams(rows, params, modelKey, bidCenterK, b0THB, bEffTHB, impMultBKK, impMultProv) {
+  const n = rows.length;
+  const b0K = b0THB / 1000.0;
+  const bEffK = bEffTHB / 1000.0;
+  let beta1BKK = 0, beta1Prov = 0, beta2 = 0, betaLoss = 0;
+  if (modelKey === "M1_Pooled") {
+    beta1BKK = -params[1]; beta1Prov = -params[1];
+    beta2 = -params[2]; betaLoss = 0;
+    if (beta1BKK <= 1e-8) return null;
+  } else {
+    beta1BKK = -params[1];
+    beta1Prov = -(params[1] + params[7]);
+    beta2 = -params[2];
+    betaLoss = -params[3];
+    if (beta1BKK <= 1e-8 || beta1Prov <= 1e-8 || (beta1BKK + betaLoss) <= 1e-8 || (beta1Prov + betaLoss) <= 1e-8) return null;
+  }
+
+  const acc = {
+    ov: { n:0, wtp:0, cs0:0, cs1:0, p0:0, p1:0, numEB:0, numEC:0 },
+    bkk: { n:0, wtp:0, cs0:0, cs1:0, p0:0, p1:0, numEB:0, numEC:0 },
+    prov: { n:0, wtp:0, cs0:0, cs1:0, p0:0, p1:0, numEB:0, numEC:0 }
+  };
+
+  for (let i = 0; i < n; i++) {
+    const r = rows[i];
+    const reg = r[0], impK = r[1], incK = r[2], age = r[3], edu = r[4], mp = r[5], sm = r[6], refK = r[7];
+    const b1 = reg === 1 ? beta1Prov : beta1BKK;
+    let eta0;
+    if (modelKey === "M1_Pooled") {
+      eta0 = params[0] + params[2]*impK + params[3]*incK + params[4]*age + params[5]*edu + params[6]*mp + params[7]*reg;
+    } else {
+      eta0 = params[0] + params[2]*impK + params[4]*incK + params[5]*sm + params[6]*reg + params[7]*(-bidCenterK)*reg;
+    }
+    const cNew = impK * (reg === 1 ? impMultProv : impMultBKK);
+    const eta1 = eta0 + params[2] * (cNew - impK);
+
+    const wtp = evalSurvivalCS(eta0, b1, betaLoss, 0.0, refK) * 1000.0;
+    const cs0 = evalSurvivalCS(eta0, b1, betaLoss, b0K, refK) * 1000.0;
+    const cs1 = evalSurvivalCS(eta1, b1, betaLoss, bEffK, refK) * 1000.0;
+
+    const v0 = eta0 - b1 * b0K - betaLoss * Math.max(0.0, b0K - refK);
+    const v1 = eta1 - b1 * bEffK - betaLoss * Math.max(0.0, bEffK - refK);
+    const p0 = expit(v0);
+    const p1 = expit(v1);
+
+    const slopeEff = b1 + (b0K > refK ? betaLoss : 0.0);
+    const numEB = -slopeEff * p0 * (1 - p0) * b0K;
+    const numEC = -beta2 * p0 * (1 - p0) * impK;
+
+    const g = reg === 1 ? acc.prov : acc.bkk;
+    acc.ov.n++; acc.ov.wtp += wtp; acc.ov.cs0 += cs0; acc.ov.cs1 += cs1; acc.ov.p0 += p0; acc.ov.p1 += p1; acc.ov.numEB += numEB; acc.ov.numEC += numEC;
+    g.n++; g.wtp += wtp; g.cs0 += cs0; g.cs1 += cs1; g.p0 += p0; g.p1 += p1; g.numEB += numEB; g.numEC += numEC;
+  }
+
+  function finish(a) {
+    const inv = 1 / Math.max(a.n, 1);
+    const ps = Math.max(a.p0, 1e-12);
+    return {
+      n: a.n,
+      wtp: a.wtp * inv,
+      cs0: a.cs0 * inv,
+      cs1: a.cs1 * inv,
+      dcs: (a.cs1 - a.cs0) * inv,
+      q0: a.p0 * inv * 100,
+      q1: a.p1 * inv * 100,
+      dq: (a.p1 - a.p0) * inv * 100,
+      eb: a.numEB / ps,
+      ec: a.numEC / ps
+    };
+  }
+  return { ov: finish(acc.ov), bkk: finish(acc.bkk), prov: finish(acc.prov) };
+}
+
+function runKrinskyRobb(scKey, modelKey, b0THB, bEffTHB, impMultBKK, impMultProv, draws, seed) {
+  const sc = DSS_DATA.scenarios[scKey];
+  const m = sc.models[modelKey];
+  const rows = sc.rows;
+  const randn = gaussianRng(seed);
+  const dcsOv = [], dcsBkk = [], dcsProv = [], wtpOv = [], wtpBkk = [], wtpProv = [];
+  let valid = 0, invalid = 0;
+
+  for (let d = 0; d < draws; d++) {
+    const th = sampleMVN(m.params, m.chol, randn);
+    const res = evaluateParams(rows, th, modelKey, sc.bid_c, b0THB, bEffTHB, impMultBKK, impMultProv);
+    if (!res || !Number.isFinite(res.ov.dcs) || !Number.isFinite(res.ov.wtp)) {
+      invalid++; continue;
+    }
+    valid++;
+    dcsOv.push(res.ov.dcs); dcsBkk.push(res.bkk.dcs); dcsProv.push(res.prov.dcs);
+    wtpOv.push(res.ov.wtp); wtpBkk.push(res.bkk.wtp); wtpProv.push(res.prov.wtp);
+  }
+  function ci(arr) {
+    if (arr.length < 10) return { lo: NaN, hi: NaN };
+    arr.sort((a,b) => a - b);
+    return { lo: percentile(arr, 2.5), hi: percentile(arr, 97.5) };
+  }
+  return {
+    draws, valid, invalid,
+    dcs: { ov: ci(dcsOv), bkk: ci(dcsBkk), prov: ci(dcsProv) },
+    wtp: { ov: ci(wtpOv), bkk: ci(wtpBkk), prov: ci(wtpProv) }
+  };
+}
+
+// ==================== TOOLTIP HELPER ====================
+const tooltip = document.getElementById("chart-tooltip");
+function showTip(evt, html) {
+  tooltip.innerHTML = html;
+  tooltip.style.display = "block";
+  const x = (evt.clientX || (evt.touches && evt.touches[0].clientX) || 0);
+  const y = (evt.clientY || (evt.touches && evt.touches[0].clientY) || 0);
+  const pad = 12;
+  tooltip.style.left = Math.min(window.innerWidth - 250, x + pad) + "px";
+  tooltip.style.top = Math.max(8, y - 48) + "px";
+}
+function hideTip() { tooltip.style.display = "none"; }
+
+// ==================== STATE & PRESETS ====================
+const PRESETS = {
+  baseline: { label: "Baseline (B₀)", b0: 3000, bidpct: 0, impbkk: 0, impprov: 0, sub: 0 },
+  s1:       { label: "S1: ราคาบัตร +20%", b0: 3000, bidpct: 20, impbkk: 0, impprov: 0, sub: 0 },
+  s2:       { label: "S2: ค่าแฝง +25%", b0: 3000, bidpct: 0, impbkk: 25, impprov: 25, sub: 0 },
+  s3a:      { label: "S3a: ตจว. -50%", b0: 3000, bidpct: 0, impbkk: 0, impprov: -50, sub: 0 },
+  s3b:      { label: "S3b: ตจว. -60%", b0: 3000, bidpct: 0, impbkk: 0, impprov: -60, sub: 0 },
+  s3c:      { label: "S3c: ตจว. -70%", b0: 3000, bidpct: 0, impbkk: 0, impprov: -70, sub: 0 }
+};
+let pinnedScenarios = [];
+let lastSimState = null;
+
+// Sync sliders <-> number inputs
+function bindSync(rngId, inpId, onChange) {
+  const rng = document.getElementById(rngId);
+  const inp = document.getElementById(inpId);
+  rng.addEventListener("input", () => { inp.value = rng.value; inp.classList.remove("invalid"); if (onChange) onChange(); });
+  inp.addEventListener("input", () => {
+    const v = parseFloat(inp.value);
+    if (Number.isFinite(v)) {
+      const clamped = Math.max(parseFloat(rng.min), Math.min(parseFloat(rng.max), v));
+      rng.value = clamped;
+    }
+    inp.classList.remove("invalid");
+    if (onChange) onChange();
+  });
+}
+function updatePricePreview() {
+  const b0 = parseFloat(document.getElementById("inp-b0").value);
+  const bp = parseFloat(document.getElementById("inp-bidpct").value);
+  const sub = parseFloat(document.getElementById("inp-sub").value) || 0;
+  const lbl = document.getElementById("lbl-b1-price");
+  if (Number.isFinite(b0) && Number.isFinite(bp)) {
+    const b1 = b0 * (1 + bp / 100);
+    const beff = Math.max(50, b1 - sub);
+    lbl.textContent = sub > 0 ? `B_eff = ${fmtNum(beff,0)} ฿` : `B₁ = ${fmtNum(b1,0)} ฿`;
+  } else {
+    lbl.textContent = "B₁ = —";
+  }
+}
+bindSync("rng-b0", "inp-b0", updatePricePreview);
+bindSync("rng-bidpct", "inp-bidpct", updatePricePreview);
+bindSync("rng-impbkk", "inp-impbkk");
+bindSync("rng-impprov", "inp-impprov");
+bindSync("rng-sub", "inp-sub", updatePricePreview);
+
+// Clear preset highlight if user edits manually
+["inp-b0","rng-b0","inp-bidpct","rng-bidpct","inp-impbkk","rng-impbkk","inp-impprov","rng-impprov","inp-sub","rng-sub"].forEach(id => {
+  document.getElementById(id).addEventListener("input", () => {
+    document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+  });
+});
+
+document.querySelectorAll(".preset-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const p = PRESETS[btn.dataset.preset];
+    document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("inp-b0").value = p.b0; document.getElementById("rng-b0").value = p.b0;
+    document.getElementById("inp-bidpct").value = p.bidpct; document.getElementById("rng-bidpct").value = p.bidpct;
+    document.getElementById("inp-impbkk").value = p.impbkk; document.getElementById("rng-impbkk").value = p.impbkk;
+    document.getElementById("inp-impprov").value = p.impprov; document.getElementById("rng-impprov").value = p.impprov;
+    document.getElementById("inp-sub").value = p.sub; document.getElementById("rng-sub").value = p.sub;
+    updatePricePreview();
+    runSimulation(false);
+  });
+});
+
+function validateSimInputs() {
+  const errs = [];
+  const check = (id, name, min, max, isInt=false) => {
+    const el = document.getElementById(id);
+    const raw = el.value.trim();
+    const v = Number(raw);
+    el.classList.remove("invalid");
+    if (raw === "" || !Number.isFinite(v)) {
+      errs.push(`กรุณากรอกค่า ${name} เป็นตัวเลขที่ถูกต้อง`); el.classList.add("invalid"); return null;
+    }
+    if (isInt && !Number.isInteger(v)) {
+      errs.push(`${name} ต้องเป็นจำนวนเต็ม`); el.classList.add("invalid"); return null;
+    }
+    if (v < min || v > max) {
+      errs.push(`${name} ต้องอยู่ในช่วง ${fmtNum(min)} ถึง ${fmtNum(max)} (ค่าที่กรอก: ${fmtNum(v)})`);
+      el.classList.add("invalid"); return null;
+    }
+    return v;
+  };
+  const b0 = check("inp-b0", "ราคาบัตรฐาน B₀ (฿)", 1000, 8000);
+  const bidpct = check("inp-bidpct", "การปรับราคาบัตร (%)", -50, 100);
+  const impbkk = check("inp-impbkk", "ค่าแฝง กทม. (%)", -80, 100);
+  const impprov = check("inp-impprov", "ค่าแฝง ตจว. (%)", -90, 100);
+  const sub = check("inp-sub", "ส่วนลดคงที่ (฿)", 0, 2000);
+  const nBkk = check("inp-nbkk", "ขนาดตลาด กทม. (คน)", 100, 500000, true);
+  const nProv = check("inp-nprov", "ขนาดตลาด ตจว. (คน)", 100, 500000, true);
+  const seed = check("inp-seed", "Random Seed", 1, 2147483647, true);
+  const draws = parseInt(document.getElementById("inp-draws").value, 10);
+  const scKey = document.getElementById("inp-scenario").value;
+  const modelKey = document.getElementById("inp-model").value;
+  return { errs, b0, bidpct, impbkk, impprov, sub, nBkk, nProv, seed, draws, scKey, modelKey };
+}
+
+function setDeltaVal(el, val, suffix=" ฿", dec=0) {
+  el.textContent = (Math.abs(val) < 0.05 ? "0" : fmtSigned(val, dec)) + suffix;
+  el.classList.remove("pos","neg");
+  if (val > 0.5) el.classList.add("pos");
+  else if (val < -0.5) el.classList.add("neg");
+}
+
+function pillHtml(dq) {
+  if (Math.abs(dq) < 0.05) return `<span class="delta-pill flat">0.0 pp</span>`;
+  return dq > 0 ? `<span class="delta-pill up">+${dq.toFixed(1)} pp</span>` : `<span class="delta-pill down">${dq.toFixed(1)} pp</span>`;
+}
+
+// ==================== SIMULATION RUNNER ====================
+function runSimulation(scrollToResults = false) {
+  const errBox = document.getElementById("sim-error-box");
+  const warnBox = document.getElementById("sim-warn-box");
+  const inp = validateSimInputs();
+  if (inp.errs.length) {
+    errBox.innerHTML = `<strong>ข้อมูลนำเข้าไม่ถูกต้อง:</strong><ul style="margin:4px 0 0;padding-left:18px;">${inp.errs.map(e=>`<li>${e}</li>`).join("")}</ul>`;
+    errBox.classList.add("show");
+    return;
+  }
+  errBox.classList.remove("show");
+  updatePricePreview();
+
+  const sc = DSS_DATA.scenarios[inp.scKey];
+  const m = sc.models[inp.modelKey];
+  const b1 = inp.b0 * (1 + inp.bidpct / 100);
+  const bEff = Math.max(50, b1 - inp.sub);
+  const multBKK = 1 + inp.impbkk / 100;
+  const multProv = 1 + inp.impprov / 100;
+
+  const pt = evaluateParams(sc.rows, m.params, inp.modelKey, sc.bid_c, inp.b0, bEff, multBKK, multProv);
+  if (!pt) {
+    errBox.innerHTML = "<strong>ข้อผิดพลาดแบบจำลอง:</strong> ค่าสัมประสิทธิ์ความชันราคาไม่เป็นบวก ไม่สามารถคำนวณ E[CS] ได้";
+    errBox.classList.add("show"); return;
+  }
+  const kr = runKrinskyRobb(inp.scKey, inp.modelKey, inp.b0, bEff, multBKK, multProv, inp.draws, inp.seed);
+
+  // Contextual warnings
+  const warns = [];
+  if (bEff < 1500 || bEff > 6500) warns.push(`ราคาบัตรสุทธิ <strong>${fmtNum(bEff,0)} ฿</strong> อยู่นอกช่วงข้อมูลสังเคราะห์ [1,500–6,500 ฿] โปรดระวังความคลาดเคลื่อนจากการคาดการณ์นอกช่วง (Extrapolation)`);
+  if (inp.b0 * (1 + inp.bidpct/100) - inp.sub < 50) warns.push(`ส่วนลดคงที่สูงกว่าราคาบัตร ระบบกำหนดราคาสุทธิขั้นต่ำที่ 50 ฿ เพื่อป้องกันราคาติดลบ`);
+  if (inp.scKey === "S2_Realistic" && inp.modelKey === "M1_Pooled") warns.push(`<strong>คำเตือน OVB (MVSD S2):</strong> M1_Pooled ตัด Fandom_Sm และ Loss Aversion ออก ทำให้ β₁ ใน Monte Carlo สูงเกินจริง +45.6% (ดูรายละเอียดในแท็บ Scorecard)`);
+  if (inp.scKey === "S3_Adverse") warns.push(`<strong>คำเตือน S3_Adverse:</strong> มี Zero-WTP Spike ~19.6% (ตจว. 25.5%) และ Endogeneity ซึ่ง Binary Logit ปกติไม่แยกกลุ่ม WTP=0 ทำให้เกิดอคติใน β₂ (−54.1%)`);
+  if (kr.invalid > 0) warns.push(`Krinsky-Robb ตัดออก <strong>${kr.invalid}/${kr.draws} รอบ</strong> ที่สุ่มได้ความชันราคา β₁ ≤ 0 (คล้ายรายงาน MVSD ที่ระบุ KR_inv=${m.kr_inv_ref} ในรอบ R=1,000)`);
+  if (inp.sub > 0) warns.push(`มีการใช้ <strong>ส่วนลดคงที่เพิ่มเติม ${fmtNum(inp.sub,0)} ฿/ใบ</strong> (สมมติฐานจำลองเสริม นอกเหนือจาก Ch.3 เดิม)`);
+
+  if (warns.length) {
+    warnBox.innerHTML = warns.map(w => `• ${w}`).join("<br>");
+    warnBox.classList.add("show");
+  } else {
+    warnBox.classList.remove("show");
+  }
+
+  // Update KPI Cards
+  const mapGrp = [["ov","ov"], ["bkk","bkk"], ["prov","prov"]];
+  mapGrp.forEach(([id, key]) => {
+    const g = pt[key];
+    document.getElementById(`kpi-${id}-n`).textContent = `N=${g.n}`;
+    setDeltaVal(document.getElementById(`kpi-${id}-dcs`), g.dcs, " ฿", 0);
+    const ci = kr.dcs[key];
+    const isZero = Math.abs(g.dcs) < 1e-6;
+    document.getElementById(`kpi-${id}-ci`).textContent = isZero
+      ? `Baseline (ราคา ${fmtNum(inp.b0,0)} ฿)`
+      : (Number.isFinite(ci.lo) ? `ΔE[CS] 95% KR CI: [${fmtSigned(ci.lo,0)}, ${fmtSigned(ci.hi,0)}] ฿` : `95% CI: รอบที่ valid ไม่เพียงพอ`);
+    const cw = kr.wtp[key];
+    document.getElementById(`kpi-${id}-wtp`).textContent = `${fmtNum(g.wtp,0)} ฿` + (Number.isFinite(cw.lo) ? `` : ``);
+    document.getElementById(`kpi-${id}-wtp`).title = Number.isFinite(cw.lo) ? `95% KR CI: [${fmtNum(cw.lo,0)}, ${fmtNum(cw.hi,0)}] ฿` : "";
+    document.getElementById(`kpi-${id}-q`).innerHTML = `${g.q1.toFixed(1)}% ${pillHtml(g.dq)}`;
+    document.getElementById(`kpi-${id}-cs`).textContent = `${fmtNum(g.cs1,0)} ฿`;
+    document.getElementById(`kpi-${id}-elas`).textContent = `${g.eb.toFixed(2)} | ${g.ec.toFixed(2)}`;
+  });
+
+  // Aggregate market numbers (extra assumption)
+  const tBkk0 = inp.nBkk * (pt.bkk.q0 / 100), tPrv0 = inp.nProv * (pt.prov.q0 / 100);
+  const tBkk1 = inp.nBkk * (pt.bkk.q1 / 100), tPrv1 = inp.nProv * (pt.prov.q1 / 100);
+  const totT0 = tBkk0 + tPrv0, totT1 = tBkk1 + tPrv1;
+  const rev0 = totT0 * inp.b0, rev1 = totT1 * bEff;
+  const dRevPct = rev0 > 0 ? ((rev1 - rev0) / rev0 * 100) : 0;
+  const prvShare1 = totT1 > 0 ? (tPrv1 / totT1 * 100) : 0;
+  const totDCS_M = (inp.nBkk * pt.bkk.dcs + inp.nProv * pt.prov.dcs) / 1e6;
+
+  document.getElementById("kr-meta-badge").textContent = `KR Valid: ${fmtNum(kr.valid)} / ${fmtNum(kr.draws)} (Seed ${inp.seed})`;
+  document.getElementById("rev-tickets").textContent = `${fmtNum(totT1,0)} ใบ`;
+  document.getElementById("rev-tickets-sub").textContent = `${fmtSigned(totT1 - totT0, 0)} ใบ vs ฐาน (${fmtNum(totT0,0)})`;
+  document.getElementById("rev-gross").textContent = `${(rev1/1e6).toFixed(2)} ลบ.`;
+  document.getElementById("rev-gross-sub").textContent = `${fmtSigned(dRevPct,1)}% vs ฐาน (${(rev0/1e6).toFixed(2)} ลบ.)`;
+  document.getElementById("rev-share").textContent = `${prvShare1.toFixed(1)}%`;
+  const prvShare0 = totT0 > 0 ? (tPrv0 / totT0 * 100) : 0;
+  document.getElementById("rev-share-sub").textContent = `${fmtSigned(prvShare1 - prvShare0, 1)} pp vs ฐาน (${prvShare0.toFixed(1)}%)`;
+  document.getElementById("rev-totcs").textContent = `${fmtSigned(totDCS_M, 2)} ลบ.`;
+  document.getElementById("rev-totcs-sub").textContent = `กทม. ${fmtSigned(inp.nBkk*pt.bkk.dcs/1e6,2)} | ตจว. ${fmtSigned(inp.nProv*pt.prov.dcs/1e6,2)} ลบ.`;
+
+  lastSimState = { inp, bEff, multBKK, multProv, pt, kr };
+
+  // Render Charts + Table + Insight
+  renderSurvivalChart(inp.scKey, inp.modelKey, inp.b0, bEff, multBKK, multProv);
+  renderCostChart(inp.scKey, multBKK, multProv);
+  renderDCSBarChart(inp, bEff, multBKK, multProv, pt, kr);
+  renderCompareTable(inp, bEff, multBKK, multProv, pt);
+  renderInsight(inp, bEff, pt, kr);
+
+  if (scrollToResults && window.innerWidth < 1020) {
+    document.getElementById("results-anchor").scrollIntoView({ behavior: "smooth" });
+  }
+}
+
+// ==================== SVG CHARTS ====================
+function renderSurvivalChart(scKey, modelKey, b0THB, bEffTHB, multBKK, multProv) {
+  const sc = DSS_DATA.scenarios[scKey];
+  const m = sc.models[modelKey];
+  const W = 500, H = 265, pad = { l:46, r:16, t:14, b:38 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const bMin = 500, bMax = 8000, steps = 38;
+  const xs = [], bkkY = [], prv0Y = [], prv1Y = [];
+  for (let i = 0; i <= steps; i++) {
+    const b = bMin + (bMax - bMin) * i / steps;
+    xs.push(b);
+    const r0 = evaluateParams(sc.rows, m.params, modelKey, sc.bid_c, b0THB, b, 1.0, 1.0);
+    const r1 = evaluateParams(sc.rows, m.params, modelKey, sc.bid_c, b0THB, b, multBKK, multProv);
+    bkkY.push(r0 ? r0.bkk.q1 : 0);
+    prv0Y.push(r0 ? r0.prov.q1 : 0);
+    prv1Y.push(r1 ? r1.prov.q1 : 0);
+  }
+  const sx = b => pad.l + (b - bMin) / (bMax - bMin) * pw;
+  const sy = q => pad.t + (1 - q / 100) * ph;
+  const pathOf = arr => arr.map((q, i) => `${i===0?"M":"L"}${sx(xs[i]).toFixed(1)},${sy(q).toFixed(1)}`).join(" ");
+
+  let grid = "";
+  [0,25,50,75,100].forEach(q => {
+    const y = sy(q);
+    grid += `<line x1="${pad.l}" y1="${y}" x2="${W-pad.r}" y2="${y}" stroke="#E3E9F1" stroke-dasharray="3,3"/>`;
+    grid += `<text x="${pad.l-7}" y="${y+4}" text-anchor="end" font-size="10.5" fill="#64788E">${q}%</text>`;
+  });
+  [1000,2000,3000,4000,5000,6000,7000,8000].forEach(b => {
+    const x = sx(b);
+    grid += `<line x1="${x}" y1="${pad.t}" x2="${x}" y2="${H-pad.b}" stroke="#EDF1F6"/>`;
+    grid += `<text x="${x}" y="${H-pad.b+15}" text-anchor="middle" font-size="10.5" fill="#64788E">${(b/1000)}k</text>`;
+  });
+
+  const bx0 = sx(Math.max(bMin, Math.min(bMax, b0THB)));
+  const bx1 = sx(Math.max(bMin, Math.min(bMax, bEffTHB)));
+
+  let hitCircles = "";
+  for (let i = 0; i <= steps; i += 2) {
+    const b = xs[i];
+    const cx = sx(b);
+    hitCircles += `<rect x="${cx-9}" y="${pad.t}" width="18" height="${ph}" fill="transparent"
+      onmouseenter="showTip(event, '<b>ราคาบัตร ${fmtNum(b,0)} ฿</b><br>BKK ฐาน: ${bkkY[i].toFixed(1)}%<br>Prov ฐาน: ${prv0Y[i].toFixed(1)}%<br>Prov จำลอง: ${prv1Y[i].toFixed(1)}%')"
+      onmousemove="showTip(event, '<b>ราคาบัตร ${fmtNum(b,0)} ฿</b><br>BKK ฐาน: ${bkkY[i].toFixed(1)}%<br>Prov ฐาน: ${prv0Y[i].toFixed(1)}%<br>Prov จำลอง: ${prv1Y[i].toFixed(1)}%')"
+      onmouseleave="hideTip()"/>`;
+  }
+
+  document.getElementById("chart-survival").innerHTML = `
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟเส้นอุปสงค์ความน่าจะเป็นการซื้อ">
+    ${grid}
+    <line x1="${pad.l}" y1="${H-pad.b}" x2="${W-pad.r}" y2="${H-pad.b}" stroke="#9BB0C5"/>
+    <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H-pad.b}" stroke="#9BB0C5"/>
+    <line x1="${bx0}" y1="${pad.t}" x2="${bx0}" y2="${H-pad.b}" stroke="#8CA0B5" stroke-dasharray="2,3" stroke-width="1.4"/>
+    <text x="${bx0+3}" y="${pad.t+11}" font-size="9.5" fill="#52667D">B₀</text>
+    <line x1="${bx1}" y1="${pad.t}" x2="${bx1}" y2="${H-pad.b}" stroke="#B9770E" stroke-dasharray="4,2" stroke-width="1.8"/>
+    <text x="${bx1+3}" y="${pad.t+22}" font-size="9.5" font-weight="700" fill="#B9770E">B_eff</text>
+    <path d="${pathOf(bkkY)}" fill="none" stroke="#1B365D" stroke-width="2.6"/>
+    <path d="${pathOf(prv0Y)}" fill="none" stroke="#C85048" stroke-width="2.4"/>
+    <path d="${pathOf(prv1Y)}" fill="none" stroke="#1E7A74" stroke-width="2.6" stroke-dasharray="6,4"/>
+    <text x="${pad.l+pw/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="#465D75">ราคาบัตรคอนเสิร์ต B (พันบาท)</text>
+    ${hitCircles}
+  </svg>`;
+}
+
+function renderCostChart(scKey, multBKK, multProv) {
+  const cd = DSS_DATA.scenarios[scKey].cost_decomp;
+  const W = 500, H = 265, pad = { l:52, r:16, t:22, b:46 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const bars = [
+    { lbl: "BKK ฐาน", tr: cd.BKK.travel, ac: cd.BKK.accom, ti: cd.BKK.time },
+    { lbl: "BKK จำลอง", tr: cd.BKK.travel*multBKK, ac: cd.BKK.accom*multBKK, ti: cd.BKK.time*multBKK },
+    { lbl: "Prov ฐาน", tr: cd.Prov.travel, ac: cd.Prov.accom, ti: cd.Prov.time },
+    { lbl: "Prov จำลอง", tr: cd.Prov.travel*multProv, ac: cd.Prov.accom*multProv, ti: cd.Prov.time*multProv }
+  ];
+  const maxV = Math.max(2000, ...bars.map(b => b.tr + b.ac + b.ti)) * 1.18;
+  const sy = v => pad.t + (1 - v / maxV) * ph;
+  let grid = "";
+  const step = maxV > 7000 ? 2000 : 1000;
+  for (let v = 0; v <= maxV; v += step) {
+    const y = sy(v);
+    grid += `<line x1="${pad.l}" y1="${y}" x2="${W-pad.r}" y2="${y}" stroke="#E3E9F1" stroke-dasharray="3,3"/>`;
+    grid += `<text x="${pad.l-7}" y="${y+4}" text-anchor="end" font-size="10.5" fill="#64788E">${fmtNum(v,0)}</text>`;
+  }
+  const slot = pw / bars.length, bw = Math.min(62, slot * 0.56);
+  let rects = "";
+  bars.forEach((b, i) => {
+    const cx = pad.l + slot * (i + 0.5), x = cx - bw / 2;
+    const tot = b.tr + b.ac + b.ti;
+    const y1 = sy(b.tr), y2 = sy(b.tr + b.ac), y3 = sy(tot), y0 = sy(0);
+    const tip = `<b>${b.lbl}</b><br>เดินทาง: ${fmtNum(b.tr,0)} ฿<br>ที่พัก: ${fmtNum(b.ac,0)} ฿<br>เวลา: ${fmtNum(b.ti,0)} ฿<br><b>รวม: ${fmtNum(tot,0)} ฿</b>`;
+    rects += `<g onmouseenter="showTip(event,'${tip}')" onmousemove="showTip(event,'${tip}')" onmouseleave="hideTip()">
+      <rect x="${x}" y="${y1}" width="${bw}" height="${Math.max(0,y0-y1)}" fill="#1B365D"/>
+      <rect x="${x}" y="${y2}" width="${bw}" height="${Math.max(0,y1-y2)}" fill="#1E7A74"/>
+      <rect x="${x}" y="${y3}" width="${bw}" height="${Math.max(0,y2-y3)}" fill="#D48C1C" rx="3" ry="3"/>
+      <text x="${cx}" y="${y3-5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1B365D">${fmtNum(tot,0)}฿</text>
+      <text x="${cx}" y="${H-pad.b+16}" text-anchor="middle" font-size="10.5" fill="#3B5168">${b.lbl}</text>
+    </g>`;
+  });
+  document.getElementById("chart-costs").innerHTML = `
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟองค์ประกอบต้นทุนแฝง">
+    ${grid}
+    <line x1="${pad.l}" y1="${H-pad.b}" x2="${W-pad.r}" y2="${H-pad.b}" stroke="#9BB0C5"/>
+    ${rects}
+    <text x="${pad.l+pw/2}" y="${H-8}" text-anchor="middle" font-size="10.5" fill="#64788E">หมายเหตุ: ค่าเฉลี่ยย่อย S1–S3 ใช้สัดส่วนจากไฟล์ EDA_GroupTests</text>
+  </svg>`;
+}
+
+function renderDCSBarChart(inp, bEff, multBKK, multProv, ptCustom, krCustom) {
+  const sc = DSS_DATA.scenarios[inp.scKey];
+  const m = sc.models[inp.modelKey];
+  const list = [
+    { key:"s1", lbl:"S1: บัตร\n+20%", bEff: inp.b0*1.2, mB:1, mP:1 },
+    { key:"s2", lbl:"S2: แฝง\n+25%", bEff: inp.b0, mB:1.25, mP:1.25 },
+    { key:"s3a", lbl:"S3a: ตจว.\n-50%", bEff: inp.b0, mB:1, mP:0.5 },
+    { key:"s3b", lbl:"S3b: ตจว.\n-60%", bEff: inp.b0, mB:1, mP:0.4 },
+    { key:"s3c", lbl:"S3c: ตจว.\n-70%", bEff: inp.b0, mB:1, mP:0.3 },
+    { key:"cur", lbl:"Custom\nปัจจุบัน", custom:true }
+  ];
+  const data = list.map(item => {
+    if (item.custom) {
+      return { lbl: item.lbl, bkk: ptCustom.bkk.dcs, prov: ptCustom.prov.dcs,
+               bCi: krCustom.dcs.bkk, pCi: krCustom.dcs.prov, isCur:true };
+    }
+    const r = evaluateParams(sc.rows, m.params, inp.modelKey, sc.bid_c, inp.b0, item.bEff, item.mB, item.mP);
+    const k = runKrinskyRobb(inp.scKey, inp.modelKey, inp.b0, item.bEff, item.mB, item.mP, Math.min(250, inp.draws), inp.seed + 7);
+    return { lbl: item.lbl, bkk: r.bkk.dcs, prov: r.prov.dcs, bCi: k.dcs.bkk, pCi: k.dcs.prov, isCur:false };
+  });
+
+  const W = 760, H = 268, pad = { l:58, r:20, t:18, b:48 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  let minV = 0, maxV = 0;
+  data.forEach(d => {
+    [d.bkk, d.prov, d.bCi.lo, d.bCi.hi, d.pCi.lo, d.pCi.hi].forEach(v => {
+      if (Number.isFinite(v)) { minV = Math.min(minV, v); maxV = Math.max(maxV, v); }
+    });
+  });
+  minV = Math.min(-300, minV * 1.15);
+  maxV = Math.max(300, maxV * 1.15);
+  const sy = v => pad.t + (maxV - v) / (maxV - minV) * ph;
+  const y0 = sy(0);
+
+  let grid = "";
+  const ticks = 6;
+  for (let i = 0; i <= ticks; i++) {
+    const v = minV + (maxV - minV) * i / ticks;
+    const y = sy(v);
+    grid += `<line x1="${pad.l}" y1="${y}" x2="${W-pad.r}" y2="${y}" stroke="#E3E9F1" stroke-dasharray="3,3"/>`;
+    grid += `<text x="${pad.l-7}" y="${y+4}" text-anchor="end" font-size="10.5" fill="#64788E">${fmtNum(v,0)}</text>`;
+  }
+
+  const slot = pw / data.length, bw = Math.min(34, slot * 0.30);
+  let body = "";
+  data.forEach((d, i) => {
+    const cx = pad.l + slot * (i + 0.5);
+    if (d.isCur) body += `<rect x="${cx-slot*0.44}" y="${pad.t}" width="${slot*0.88}" height="${ph}" fill="#E6F4F2" rx="6" opacity="0.75"/>`;
+    const drawBar = (x, val, ci, color, gname) => {
+      const top = Math.min(sy(val), y0), h = Math.max(1.5, Math.abs(sy(val) - y0));
+      const ciTxt = Number.isFinite(ci.lo) ? `<br>95% CI: [${fmtSigned(ci.lo,0)}, ${fmtSigned(ci.hi,0)}]` : "";
+      const tip = `<b>${d.lbl.replace("\n"," ")} (${gname})</b><br>ΔE[CS]: ${fmtSigned(val,0)} ฿${ciTxt}`;
+      let s = `<rect x="${x}" y="${top}" width="${bw}" height="${h}" fill="${color}" rx="2"
+        onmouseenter="showTip(event,'${tip}')" onmousemove="showTip(event,'${tip}')" onmouseleave="hideTip()"/>`;
+      if (Number.isFinite(ci.lo) && Math.abs(val) > 1e-4) {
+        const xm = x + bw/2, yLo = sy(ci.lo), yHi = sy(ci.hi);
+        s += `<line x1="${xm}" y1="${yLo}" x2="${xm}" y2="${yHi}" stroke="#10243A" stroke-width="1.4"/>
+              <line x1="${xm-4}" y1="${yLo}" x2="${xm+4}" y2="${yLo}" stroke="#10243A" stroke-width="1.4"/>
+              <line x1="${xm-4}" y1="${yHi}" x2="${xm+4}" y2="${yHi}" stroke="#10243A" stroke-width="1.4"/>`;
+      }
+      return s;
+    };
+    body += drawBar(cx - bw - 2, d.bkk, d.bCi, "#1B365D", "BKK");
+    body += drawBar(cx + 2, d.prov, d.pCi, "#C85048", "Prov");
+    const lines = d.lbl.split("\n");
+    body += `<text x="${cx}" y="${H-pad.b+16}" text-anchor="middle" font-size="10.8" font-weight="${d.isCur?700:500}" fill="${d.isCur?'#1E7A74':'#3B5168'}">${lines[0]}</text>`;
+    body += `<text x="${cx}" y="${H-pad.b+30}" text-anchor="middle" font-size="10.3" font-weight="${d.isCur?700:400}" fill="${d.isCur?'#1E7A74':'#64788E'}">${lines[1]||""}</text>`;
+  });
+
+  document.getElementById("chart-dcs").innerHTML = `
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟแท่งเปรียบเทียบส่วนเกินผู้บริโภค">
+    ${grid}
+    ${body}
+    <line x1="${pad.l}" y1="${y0}" x2="${W-pad.r}" y2="${y0}" stroke="#10243A" stroke-width="1.2"/>
+  </svg>`;
+}
+
+// ==================== COMPARISON TABLE & CSV EXPORT ====================
+function getComparisonRows(inp, bEff, multBKK, multProv, pt) {
+  const sc = DSS_DATA.scenarios[inp.scKey];
+  const m = sc.models[inp.modelKey];
+  const std = [
+    { name: "Baseline (ฐาน)", bEff: inp.b0, mB:1, mP:1, pin:false },
+    { name: "S1: ราคาบัตร +20%", bEff: inp.b0*1.2, mB:1, mP:1, pin:false },
+    { name: "S2: ค่าแฝง +25%", bEff: inp.b0, mB:1.25, mP:1.25, pin:false },
+    { name: "S3b: จัดภูมิภาค -60%", bEff: inp.b0, mB:1, mP:0.40, pin:false }
+  ].map(s => {
+    const r = evaluateParams(sc.rows, m.params, inp.modelKey, sc.bid_c, inp.b0, s.bEff, s.mB, s.mP);
+    return { name: s.name, bEff: s.bEff, dImpB: (s.mB-1)*100, dImpP: (s.mP-1)*100, qB: r.bkk.q1, qP: r.prov.q1, dcsB: r.bkk.dcs, dcsP: r.prov.dcs, dcsO: r.ov.dcs, hl: false };
+  });
+  std.push({
+    name: "▶ Custom ปัจจุบัน", bEff, dImpB: inp.impbkk, dImpP: inp.impprov,
+    qB: pt.bkk.q1, qP: pt.prov.q1, dcsB: pt.bkk.dcs, dcsP: pt.prov.dcs, dcsO: pt.ov.dcs, hl: true
+  });
+  pinnedScenarios.forEach(p => std.push({ ...p, hl: true }));
+  return std;
+}
+function renderCompareTable(inp, bEff, multBKK, multProv, pt) {
+  const rows = getComparisonRows(inp, bEff, multBKK, multProv, pt);
+  const tb = document.querySelector("#tbl-compare tbody");
+  tb.innerHTML = rows.map(r => `
+    <tr class="${r.hl ? "highlight-row" : ""}">
+      <td>${r.name}</td>
+      <td class="num">${fmtNum(r.bEff,0)}</td>
+      <td class="num">${fmtSigned(r.dImpB,0)}% / ${fmtSigned(r.dImpP,0)}%</td>
+      <td class="num">${r.qB.toFixed(1)}%</td>
+      <td class="num">${r.qP.toFixed(1)}%</td>
+      <td class="num" style="color:${r.dcsB>0.5?'var(--sage)':(r.dcsB<-0.5?'var(--coral)':'inherit')}">${fmtSigned(r.dcsB,0)}</td>
+      <td class="num" style="color:${r.dcsP>0.5?'var(--sage)':(r.dcsP<-0.5?'var(--coral)':'inherit')}">${fmtSigned(r.dcsP,0)}</td>
+      <td class="num" style="color:${r.dcsO>0.5?'var(--sage)':(r.dcsO<-0.5?'var(--coral)':'inherit')}">${fmtSigned(r.dcsO,0)}</td>
+    </tr>`).join("");
+}
+
+document.getElementById("btn-pin").addEventListener("click", () => {
+  if (!lastSimState) return;
+  if (pinnedScenarios.length >= 3) {
+    alert("บันทึกได้สูงสุด 3 กรณี กรุณากด 'ล้างกรณีที่บันทึก' ก่อนเพิ่มใหม่");
+    return;
+  }
+  const { inp, bEff, pt } = lastSimState;
+  const tag = `📌 [${pinnedScenarios.length+1}] ${inp.scKey.slice(0,2)}/${inp.modelKey.slice(0,2)} B=${fmtNum(bEff,0)}฿ (P:${fmtSigned(inp.impprov,0)}%)`;
+  pinnedScenarios.push({
+    name: tag, bEff, dImpB: inp.impbkk, dImpP: inp.impprov,
+    qB: pt.bkk.q1, qP: pt.prov.q1, dcsB: pt.bkk.dcs, dcsP: pt.prov.dcs, dcsO: pt.ov.dcs
+  });
+  document.getElementById("pin-count").textContent = pinnedScenarios.length;
+  renderCompareTable(inp, bEff, lastSimState.multBKK, lastSimState.multProv, pt);
+});
+document.getElementById("btn-clear-pins").addEventListener("click", () => {
+  pinnedScenarios = [];
+  document.getElementById("pin-count").textContent = "0";
+  if (lastSimState) renderCompareTable(lastSimState.inp, lastSimState.bEff, lastSimState.multBKK, lastSimState.multProv, lastSimState.pt);
+});
+document.getElementById("btn-export-csv").addEventListener("click", () => {
+  if (!lastSimState) return;
+  const rows = getComparisonRows(lastSimState.inp, lastSimState.bEff, lastSimState.multBKK, lastSimState.multProv, lastSimState.pt);
+  const head = ["Scenario","B_eff_THB","Delta_Imp_BKK_Pct","Delta_Imp_Prov_Pct","Q_sim_BKK_Pct","Q_sim_Prov_Pct","dCS_BKK_THB","dCS_Prov_THB","dCS_Overall_THB"];
+  const lines = [head.join(",")];
+  rows.forEach(r => lines.push([`"${r.name}"`, r.bEff.toFixed(0), r.dImpB, r.dImpP, r.qB.toFixed(2), r.qP.toFixed(2), r.dcsB.toFixed(1), r.dcsP.toFixed(1), r.dcsO.toFixed(1)].join(",")));
+  const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `TPOP_Simulator_${lastSimState.inp.scKey}_${lastSimState.inp.modelKey}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+// ==================== AUTOMATIC INTERPRETATION ====================
+function renderInsight(inp, bEff, pt, kr) {
+  const box = document.getElementById("insight-box");
+  const isBase = Math.abs(bEff - inp.b0) < 0.5 && inp.impbkk === 0 && inp.impprov === 0;
+  const ciCross0 = Number.isFinite(kr.dcs.ov.lo) && kr.dcs.ov.lo <= 0 && kr.dcs.ov.hi >= 0;
+  const asymText = Math.abs(pt.prov.ec) > Math.abs(pt.bkk.ec)
+    ? `ผู้บริโภคต่างจังหวัดมีความอ่อนไหวต่อต้นทุนแฝงสูงกว่า กทม. (|ε_C| = ${Math.abs(pt.prov.ec).toFixed(2)} เทียบ ${Math.abs(pt.bkk.ec).toFixed(2)})`
+    : `ความอ่อนไหวต่อต้นทุนแฝงของทั้งสองกลุ่มใกล้เคียงกัน`;
+
+  if (isBase) {
+    box.innerHTML = `<h4>บทวิเคราะห์สถานการณ์ฐาน (${inp.scKey} • ${inp.modelKey})</h4>
+      <ul>
+        <li>ณ ราคาบัตรฐาน <strong>${fmtNum(inp.b0,0)} ฿</strong> ความเต็มใจจ่ายเฉลี่ย <strong>E[WTP+]</strong> ของ กทม. อยู่ที่ <strong>${fmtNum(pt.bkk.wtp,0)} ฿</strong> และต่างจังหวัดอยู่ที่ <strong>${fmtNum(pt.prov.wtp,0)} ฿</strong> (โอกาสซื้อ ${pt.bkk.q0.toFixed(1)}% vs ${pt.prov.q0.toFixed(1)}%)</li>
+        <li>${asymText} ซึ่งเป็นแรงสนับสนุนเชิงนโยบายว่าเหตุใดการลดค่าเดินทาง/ที่พักในภูมิภาคจึงส่งผลมาก</li>
+        <li><em>หมายเหตุ:</em> ค่าทั้งหมดอิงข้อมูลสังเคราะห์ MVSD V1.0 เพื่อเปรียบเทียบทิศทางและขนาดเชิงระเบียบวิธีวิจัย ไม่ใช่ข้อสรุปเชิงสาเหตุของตลาดจริง</li>
+      </ul>`;
+  } else {
+    const dir = pt.ov.dcs > 0 ? "เพิ่มขึ้น" : "ลดลง";
+    const statMsg = ciCross0
+      ? "ช่วงความเชื่อมั่น 95% KR CI <strong>คร่อมศูนย์</strong> แสดงว่าความเปลี่ยนแปลงนี้ยังมีความไม่แน่นอนทางสถิติสูงในระดับตัวอย่าง N≈300"
+      : "ช่วงความเชื่อมั่น 95% KR CI <strong>ไม่คร่อมศูนย์</strong> แสดงทิศทางผลลัพธ์ที่ชัดเจนภายใต้แบบจำลองและชุดข้อมูลสังเคราะห์นี้";
+    box.innerHTML = `<h4>บทวิเคราะห์สถานการณ์จำลองปัจจุบัน (${inp.scKey} • ${inp.modelKey})</h4>
+      <ul>
+        <li>ภายใต้ราคาบัตรสุทธิ <strong>${fmtNum(bEff,0)} ฿</strong> (ปรับแฝง BKK ${fmtSigned(inp.impbkk,0)}%, ตจว. ${fmtSigned(inp.impprov,0)}%) ส่วนเกินผู้บริโภคเฉลี่ยรวม<strong>${dir} ${fmtNum(Math.abs(pt.ov.dcs),0)} ฿/คน</strong> และโอกาสซื้อเปลี่ยน <strong>${fmtSigned(pt.ov.dq,1)} จุดเปอร์เซ็นต์</strong></li>
+        <li><strong>ความไม่สมมาตรเชิงภูมิภาค:</strong> กทม. มี ΔE[CS] = <strong>${fmtSigned(pt.bkk.dcs,0)} ฿</strong> (${fmtSigned(pt.bkk.dq,1)} pp) ขณะที่ต่างจังหวัดมี ΔE[CS] = <strong>${fmtSigned(pt.prov.dcs,0)} ฿</strong> (${fmtSigned(pt.prov.dq,1)} pp)</li>
+        <li><strong>ความไม่แน่นอนทางสถิติ:</strong> ${statMsg} (Valid draws: ${kr.valid}/${kr.draws})</li>
+      </ul>`;
+  }
+}
+
+document.getElementById("btn-run").addEventListener("click", () => runSimulation(true));
+document.getElementById("btn-reset").addEventListener("click", () => {
+  document.getElementById("inp-scenario").value = "S1_Ideal";
+  document.getElementById("inp-model").value = "M1_Pooled";
+  document.getElementById("inp-b0").value = 3000; document.getElementById("rng-b0").value = 3000;
+  document.getElementById("inp-bidpct").value = 0; document.getElementById("rng-bidpct").value = 0;
+  document.getElementById("inp-impbkk").value = 0; document.getElementById("rng-impbkk").value = 0;
+  document.getElementById("inp-impprov").value = 0; document.getElementById("rng-impprov").value = 0;
+  document.getElementById("inp-sub").value = 0; document.getElementById("rng-sub").value = 0;
+  document.getElementById("inp-nbkk").value = 5000;
+  document.getElementById("inp-nprov").value = 5000;
+  document.getElementById("inp-draws").value = "1000";
+  document.getElementById("inp-seed").value = 20260601;
+  document.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b.dataset.preset==="baseline"));
+  updatePricePreview();
+  runSimulation(false);
+});
+["inp-scenario","inp-model"].forEach(id => document.getElementById(id).addEventListener("change", () => runSimulation(false)));
+
+// ==================== TAB 2: INDIVIDUAL CALCULATOR ====================
+function fillIndMeans(grpKey) {
+  const [scKey] = document.getElementById("ind-sc-model").value.split("|");
+  const m = DSS_DATA.scenarios[scKey].group_means[grpKey];
+  document.getElementById("ind-region").value = grpKey === "BKK" ? "0" : "1";
+  document.getElementById("ind-travel").value = Math.round(DSS_DATA.scenarios[scKey].cost_decomp[grpKey].travel);
+  document.getElementById("ind-accom").value = Math.round(DSS_DATA.scenarios[scKey].cost_decomp[grpKey].accom);
+  document.getElementById("ind-time").value = Math.round(DSS_DATA.scenarios[scKey].cost_decomp[grpKey].time);
+  document.getElementById("ind-income").value = Math.round(m.inc);
+  document.getElementById("ind-age").value = m.age;
+  document.getElementById("ind-edu").value = String(m.edu);
+  document.getElementById("ind-mp").value = String(m.mp);
+  document.getElementById("ind-sm").value = m.sm;
+  document.getElementById("ind-ref").value = Math.round(m.ref);
+  calcIndividual();
+}
+
+function calcIndividual() {
+  const errBox = document.getElementById("ind-err");
+  const [scKey, modelKey] = document.getElementById("ind-sc-model").value.split("|");
+  const reg = parseInt(document.getElementById("ind-region").value, 10);
+  const price = Number(document.getElementById("ind-price").value);
+  const tr = Number(document.getElementById("ind-travel").value);
+  const ac = Number(document.getElementById("ind-accom").value);
+  const ti = Number(document.getElementById("ind-time").value);
+  const inc = Number(document.getElementById("ind-income").value);
+  const age = Number(document.getElementById("ind-age").value);
+  const edu = parseInt(document.getElementById("ind-edu").value, 10);
+  const mp = parseInt(document.getElementById("ind-mp").value, 10);
+  const sm = Number(document.getElementById("ind-sm").value);
+  const ref = Number(document.getElementById("ind-ref").value);
+
+  const errs = [];
+  if (!Number.isFinite(price) || price < 0 || price > 50000) errs.push("ราคาบัตรต้องอยู่ระหว่าง 0–50,000 บาท");
+  if (!Number.isFinite(tr) || tr < 0 || !Number.isFinite(ac) || ac < 0 || !Number.isFinite(ti) || ti < 0) errs.push("ต้นทุนแฝงต้องไม่ติดลบ");
+  if (!Number.isFinite(inc) || inc <= 0) errs.push("รายได้ต้องมากกว่า 0 บาท");
+  if (!Number.isFinite(age) || age < 18 || age > 100) errs.push("อายุต้องอยู่ระหว่าง 18–100 ปี");
+  if (!Number.isFinite(sm) || sm < 1 || sm > 5) errs.push("คะแนนความผูกพัน Sₘ ต้องอยู่ระหว่าง 1–5");
+  if (!Number.isFinite(ref) || ref <= 0) errs.push("ราคาอ้างอิง RefPrice ต้องมากกว่า 0");
+  if (errs.length) {
+    errBox.innerHTML = errs.join("<br>"); errBox.classList.add("show"); return;
+  }
+  errBox.classList.remove("show");
+
+  const sc = DSS_DATA.scenarios[scKey];
+  const p = sc.models[modelKey].params;
+  const impTHB = tr + ac + ti;
+  const impK = impTHB / 1000, incK = inc / 1000, bK = price / 1000, refK = ref / 1000;
+  let b1, betaLoss, eta;
+  if (modelKey === "M1_Pooled") {
+    b1 = -p[1]; betaLoss = 0;
+    eta = p[0] + p[2]*impK + p[3]*incK + p[4]*age + p[5]*edu + p[6]*mp + p[7]*reg;
+  } else {
+    b1 = -(p[1] + p[7]*reg); betaLoss = -p[3];
+    eta = p[0] + p[2]*impK + p[4]*incK + p[5]*sm + p[6]*reg + p[7]*(-sc.bid_c)*reg;
+  }
+  const v = eta - b1 * bK - betaLoss * Math.max(0, bK - refK);
+  const prob = expit(v) * 100;
+  const wtp = evalSurvivalCS(eta, b1, betaLoss, 0, refK) * 1000;
+  const cs = evalSurvivalCS(eta, b1, betaLoss, bK, refK) * 1000;
+  const grpRef = evaluateParams(sc.rows, p, modelKey, sc.bid_c, 3000, 3000, 1, 1);
+  const grpWtp = reg === 1 ? grpRef.prov.wtp : grpRef.bkk.wtp;
+
+  document.getElementById("ind-out-imp").textContent = `${fmtNum(impTHB,0)} ฿`;
+  document.getElementById("ind-out-full").textContent = `${fmtNum(price + impTHB,0)} ฿`;
+  document.getElementById("ind-out-wtp").textContent = `${fmtNum(wtp,0)} ฿`;
+  document.getElementById("ind-out-wtp-cmp").textContent = `${fmtSigned(wtp - grpWtp,0)} ฿ vs ค่าเฉลี่ยกลุ่ม`;
+  document.getElementById("ind-out-cs").textContent = `${fmtNum(cs,0)} ฿`;
+
+  // Gauge SVG
+  const col = prob >= 65 ? "#2D7D53" : (prob >= 40 ? "#B9770E" : "#C85048");
+  const r = 74, cx = 105, cy = 96;
+  const circum = Math.PI * r;
+  const dash = (prob / 100) * circum;
+  document.getElementById("ind-gauge").innerHTML = `
+  <svg viewBox="0 0 210 128" role="img" aria-label="เกจโอกาสการตัดสินใจซื้อ">
+    <path d="M ${cx-r} ${cy} A ${r} ${r} 0 0 1 ${cx+r} ${cy}" fill="none" stroke="#E2E8F0" stroke-width="18" stroke-linecap="round"/>
+    <path d="M ${cx-r} ${cy} A ${r} ${r} 0 0 1 ${cx+r} ${cy}" fill="none" stroke="${col}" stroke-width="18" stroke-linecap="round" stroke-dasharray="${dash.toFixed(1)} ${circum.toFixed(1)}"/>
+    <text x="${cx}" y="${cy-12}" text-anchor="middle" font-size="30" font-weight="700" fill="${col}">${prob.toFixed(1)}%</text>
+    <text x="${cx}" y="${cy+8}" text-anchor="middle" font-size="11.5" fill="#52667D">โอกาสตอบ "ซื้อ" P(Yes)</text>
+  </svg>`;
+
+  const msg = prob >= 65
+    ? "โอกาสตัดสินใจซื้อสูงมาก เนื่องจากความเต็มใจจ่ายครอบคลุมราคาบัตรและต้นทุนแฝงได้ค่อนข้างดี"
+    : (prob >= 40 ? "อยู่ในช่วงลังเล การลดค่าเดินทาง/ที่พัก หรือโปรโมชันบัตรมีโอกาสเปลี่ยนการตัดสินใจได้สูง"
+                  : "โอกาสซื้อค่อนข้างต่ำ ต้นทุนรวม (บัตร + ค่าเดินทาง/ที่พัก/เวลา) กดดันความเต็มใจจ่ายมาก");
+  document.getElementById("ind-insight").innerHTML = `<h4>สรุปผลการจำลองโปรไฟล์</h4>
+    <ul>
+      <li>${msg}</li>
+      <li>หากเป็น<strong>ผู้บริโภคต่างจังหวัด</strong>ที่มีค่าแฝง ${fmtNum(impTHB,0)} ฿ ลองลดค่าเดินทาง/ที่พักลง 60% (จำลองคอนเสิร์ตมาจัดใกล้บ้าน) แล้วกดคำนวณใหม่อีกครั้งเพื่อเห็นแรงเปลี่ยนของ P(Yes)!</li>
+    </ul>`;
+}
+document.getElementById("btn-ind-calc").addEventListener("click", calcIndividual);
+document.getElementById("ind-sc-model").addEventListener("change", calcIndividual);
+document.getElementById("btn-ind-bkk").addEventListener("click", () => fillIndMeans("BKK"));
+document.getElementById("btn-ind-prov").addEventListener("click", () => fillIndMeans("Prov"));
+
+// ==================== TAB 3: SCORECARD & DIAGNOSTICS ====================
+function renderScorecardTab() {
+  const sc = DSS_DATA.scorecard;
+  const W = 500, H = 258, pad = { l:165, r:52, t:16, b:28 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const sx = v => pad.l + (v / 10) * pw;
+  const slot = ph / sc.length, bh = Math.min(24, slot * 0.62);
+  let body = "";
+  [0,2,4,6,8,10].forEach(t => {
+    const x = sx(t);
+    body += `<line x1="${x}" y1="${pad.t}" x2="${x}" y2="${H-pad.b}" stroke="#E3E9F1" stroke-dasharray="2,3"/>`;
+    body += `<text x="${x}" y="${H-pad.b+15}" text-anchor="middle" font-size="10.5" fill="#64788E">${t}</text>`;
+  });
+  body += `<line x1="${sx(8)}" y1="${pad.t}" x2="${sx(8)}" y2="${H-pad.b}" stroke="#2D7D53" stroke-dasharray="4,3" stroke-width="1.5"/>`;
+  body += `<line x1="${sx(6)}" y1="${pad.t}" x2="${sx(6)}" y2="${H-pad.b}" stroke="#C85048" stroke-dasharray="3,3" stroke-width="1.4"/>`;
+  sc.forEach((d, i) => {
+    const cy = pad.t + slot * (i + 0.5), y = cy - bh/2;
+    const col = d.score >= 8 ? "#2D7D53" : (d.score >= 6 ? "#D48C1C" : "#C85048");
+    const shortLbl = d.dim.replace(/^\d+\.\s*/, "");
+    body += `<text x="${pad.l-8}" y="${cy+4}" text-anchor="end" font-size="11" fill="#21384F">${shortLbl}</text>
+      <rect x="${pad.l}" y="${y}" width="${(d.score/10)*pw}" height="${bh}" fill="${col}" rx="4"/>
+      <text x="${sx(d.score)+6}" y="${cy+4}" font-size="11.5" font-weight="700" fill="${col}">${d.score.toFixed(1)}</text>`;
+  });
+  document.getElementById("chart-scorecard").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="คะแนนการประเมิน 6 มิติ">${body}</svg>`;
+
+  document.querySelector("#tbl-score tbody").innerHTML = sc.map(d => {
+    const cls = d.score >= 8 ? "pass-badge" : (d.score >= 6 ? "warn-badge" : "fail-badge");
+    return `<tr><td><strong>${d.dim}</strong></td><td class="num"><span class="${cls}">${d.score.toFixed(1)}</span></td><td style="font-size:11.8px;">${d.evidence}</td><td style="font-size:11.8px;">${d.cause}</td></tr>`;
+  }).join("");
+
+  document.querySelector("#tbl-ut tbody").innerHTML = DSS_DATA.unit_tests.map(t => `
+    <tr><td><strong>${t.id}</strong></td><td>${t.name}</td><td style="font-size:11.8px;">${t.metric}</td><td><span class="pass-badge">${t.status}</span></td></tr>`).join("");
+
+  renderBenchmarksChart();
+  renderMCTable();
+}
+
+function renderBenchmarksChart() {
+  const scKey = document.getElementById("bench-sc-filter").value;
+  const models = ["M1_Pooled","M3_Integrated","B3_Turnbull_PAVA","B4_Spike_MLE"];
+  const cols = ["#1B365D","#1E7A74","#D48C1C","#C85048"];
+  const groups = ["BKK","Provincial","Overall"];
+  const W = 500, H = 225, pad = { l:48, r:12, t:14, b:36 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const maxV = 4800;
+  const sy = v => pad.t + (1 - v / maxV) * ph;
+  let grid = "";
+  [0,1000,2000,3000,4000].forEach(v => {
+    const y = sy(v);
+    grid += `<line x1="${pad.l}" y1="${y}" x2="${W-pad.r}" y2="${y}" stroke="#E3E9F1" stroke-dasharray="3,3"/>`;
+    grid += `<text x="${pad.l-6}" y="${y+4}" text-anchor="end" font-size="10.2" fill="#64788E">${(v/1000)}k</text>`;
+  });
+  const slot = pw / groups.length, bw = Math.min(24, slot * 0.19);
+  let body = "";
+  groups.forEach((g, gi) => {
+    const cx = pad.l + slot * (gi + 0.5);
+    models.forEach((mk, mi) => {
+      const hit = DSS_DATA.wtp_benchmarks.find(r => r.sc === scKey && r.model === mk && r.group === g);
+      const v = hit ? hit.mean : 0;
+      const x = cx + (mi - 2) * (bw + 2);
+      const tip = hit ? `<b>${g} • ${mk}</b><br>Mean WTP: ${fmtNum(v,0)} ฿<br>${hit.note}` : `<b>${g} • ${mk}</b><br>ไม่มี Zero-WTP Spike ใน ${scKey}`;
+      if (v > 0) {
+        body += `<rect x="${x}" y="${sy(v)}" width="${bw}" height="${sy(0)-sy(v)}" fill="${cols[mi]}" rx="2"
+          onmouseenter="showTip(event,'${tip}')" onmousemove="showTip(event,'${tip}')" onmouseleave="hideTip()"/>`;
+      } else {
+        body += `<text x="${x+bw/2}" y="${sy(0)-4}" text-anchor="middle" font-size="9" fill="#94A3B8">N/A</text>`;
+      }
+    });
+    body += `<text x="${cx}" y="${H-pad.b+17}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#2B435D">${g==="Provincial"?"ต่างจังหวัด":(g==="BKK"?"กทม.":"ภาพรวม")}</text>`;
+  });
+  document.getElementById("chart-benchmarks").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="เปรียบเทียบ WTP ข้ามแบบจำลอง">${grid}${body}<line x1="${pad.l}" y1="${sy(0)}" x2="${W-pad.r}" y2="${sy(0)}" stroke="#9BB0C5"/></svg>`;
+}
+document.getElementById("bench-sc-filter").addEventListener("change", renderBenchmarksChart);
+
+function renderMCTable() {
+  const f = document.getElementById("mc-sc-filter").value;
+  const rows = DSS_DATA.mc_summary.filter(r => f === "ALL" || r.sc === f);
+  document.querySelector("#tbl-mc tbody").innerHTML = rows.map(r => {
+    let biasBadge = "—";
+    if (r.rel_bias !== null) {
+      const ab = Math.abs(r.rel_bias);
+      const cls = ab <= 10 ? "pass-badge" : (ab <= 20 ? "warn-badge" : "fail-badge");
+      biasBadge = `<span class="${cls}">${fmtSigned(r.rel_bias,1)}%</span>`;
+    }
+    return `<tr>
+      <td>${r.sc}</td><td>${r.model}</td><td>${r.metric}</td>
+      <td class="num">${r.valid}</td>
+      <td class="num">${fmtNum(r.true_m, Math.abs(r.true_m)>10?0:2)}</td>
+      <td class="num">${fmtNum(r.est_m, Math.abs(r.est_m)>10?0:2)}</td>
+      <td class="num">${biasBadge}</td>
+      <td class="num">${fmtNum(r.rmse, r.rmse>10?0:3)}</td>
+      <td class="num">${r.cov95===null?"—":r.cov95.toFixed(1)+"%"}</td>
+    </tr>`;
+  }).join("");
+}
+document.getElementById("mc-sc-filter").addEventListener("change", renderMCTable);
+
+// ==================== TAB NAVIGATION ====================
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const t = btn.dataset.tab;
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      const active = b.dataset.tab === t;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${t}`));
+    hideTip();
+  });
+});
+
+// ==================== INIT ====================
+renderScorecardTab();
+runSimulation(false);
+calcIndividual();
+</script>
+</body>
+</html>
