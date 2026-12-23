@@ -725,14 +725,15 @@
     .card { box-shadow: none; break-inside: avoid; }
   }
   /* User feedback */
-  .fb-card { margin-top: 20px; }
-  .fb-scale { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin: 6px 0 14px; }
-  .fb-scale input { position: absolute; opacity: 0; }
-  .fb-scale span { display: flex; align-items: center; justify-content: center; min-height: 40px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); cursor: pointer; font-weight: 600; }
-  .fb-scale input:checked + span { background: var(--navy); border-color: var(--navy); color: #fff; }
-  .fb-scale input:focus-visible + span { outline: 3px solid var(--teal); outline-offset: 2px; }
-  @media (max-width: 560px) { .fb-scale { grid-template-columns: repeat(5, 1fr); } }
-  .fb-card fieldset { border: 0; margin: 0; padding: 0; }
+  .fb-card { max-width: 720px; margin: 0 auto; }
+  .fb-score { display: block; text-align: center; font-size: 56px; font-weight: 700; line-height: 1.1; color: var(--navy); margin-top: 10px; }
+  .fb-range { -webkit-appearance: none; appearance: none; width: 100%; height: 12px; border-radius: 999px; margin: 18px 0 8px; cursor: grab; touch-action: pan-y;
+    background: linear-gradient(to right, var(--teal) var(--fill, 44%), var(--border) var(--fill, 44%)); }
+  .fb-range:active { cursor: grabbing; }
+  .fb-range::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; border-radius: 50%; background: var(--navy); border: 4px solid #fff; box-shadow: var(--shadow-md); }
+  .fb-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--navy); border: 4px solid #fff; box-shadow: var(--shadow-md); }
+  .fb-range:focus-visible { outline: 3px solid var(--teal); outline-offset: 6px; }
+  .fb-ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
   .fb-card input[type=text], .fb-card textarea { width: 100%; font: inherit; padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); margin: 4px 0 12px; }
   .fb-hp { position: absolute; left: -9999px; }
   .fb-note { font-size: 12px; color: var(--text-muted); margin: 10px 0 0; }
@@ -775,6 +776,7 @@
     <button class="tab-btn" role="tab" data-tab="ind" aria-selected="false">👤 คำนวณรายบุคคล</button>
     <button class="tab-btn" role="tab" data-tab="score" aria-selected="false">🛡️ Scorecard &amp; คำเตือนอคติ <span class="tab-pill">7.75/10</span></button>
     <button class="tab-btn" role="tab" data-tab="doc" aria-selected="false">📘 สมการ สมมติฐาน &amp; วิธีใช้</button>
+    <button class="tab-btn" role="tab" data-tab="rate" aria-selected="false">⭐ ให้คะแนนเว็บไซต์</button>
   </nav>
 
   <!-- ==================== TAB 1: POLICY SIMULATOR ==================== -->
@@ -1376,13 +1378,14 @@
       </div>
     </div>
   </section>
+  <section id="tab-rate" class="tab-panel">
   <section class="card fb-card" aria-labelledby="fb-title">
     <h2 class="card-title" id="fb-title">ให้คะแนนเว็บไซต์นี้ (คะแนนจากผู้ใช้งาน)</h2>
     <form id="fb-form">
-      <fieldset>
-        <legend>คะแนนความพึงพอใจ (1 = น้อยที่สุด, 10 = มากที่สุด)</legend>
-        <div class="fb-scale" id="fb-scale"></div>
-      </fieldset>
+      <label for="fb-rating">ลากปุ่มเพื่อให้คะแนน (1 = น้อยที่สุด, 10 = มากที่สุด)</label>
+      <output class="fb-score" id="fb-score" for="fb-rating">–</output>
+      <input type="range" class="fb-range" id="fb-rating" min="1" max="10" step="1" value="5" aria-valuetext="ยังไม่ได้ให้คะแนน">
+      <div class="fb-ends" aria-hidden="true"><span>1</span><span>10</span></div>
       <label for="fb-name">ชื่อ (ไม่บังคับ)</label>
       <input type="text" id="fb-name" maxlength="80" autocomplete="name">
       <label for="fb-comment">ข้อเสนอแนะ (ไม่บังคับ)</label>
@@ -1393,11 +1396,13 @@
     </form>
     <p class="fb-note">เว็บไซต์นี้บันทึก IP address, เวลาเข้าใช้งาน, ข้อมูลเบราว์เซอร์ และรหัสสุ่มประจำเครื่อง เพื่อนับและวิเคราะห์ผู้ใช้งาน รวมถึงคะแนน ชื่อ และข้อเสนอแนะที่คุณส่ง โดยผู้ดูแลเว็บไซต์เป็นผู้เก็บข้อมูล</p>
   </section>
+  </section>
 </main>
 
 <footer class="site-footer">
   <div><strong>T-POP Concert Pricing &amp; Decentralization Simulator</strong> • พัฒนาโดย สุจิรา วงค์กิติ (รหัสนักศึกษา 671610421) • วิชา ECON408</div>
   <div>MVSD V1.0 Synthetic Data Only • Client-Side Single File (GitHub Pages Ready)</div>
+  <div>เว็บไซต์นี้บันทึก IP address และข้อมูลการเข้าใช้งาน ดูรายละเอียดที่แท็บ "ให้คะแนนเว็บไซต์"</div>
 </footer>
 
 <div id="chart-tooltip"></div>
@@ -2329,8 +2334,19 @@ calcIndividual();
   const ENDPOINT = "https://script.google.com/macros/s/AKfycbyIZwgzkkijUS76WEBDzP2BWE5TlVfUMcmNorGa71jkCyDd8IbOVNCXS7Cb36N4gFGI/exec";
 
   const $ = id => document.getElementById(id);
-  $("fb-scale").innerHTML = Array.from({ length: 10 }, (_, i) =>
-    `<label><input type="radio" name="rating" value="${i + 1}" required><span>${i + 1}</span></label>`).join("");
+  const slider = $("fb-rating");
+  let rated = false; // ไม่นับค่าเริ่มต้นของแถบลากเป็นคะแนน จนกว่าผู้ใช้จะแตะ
+  const showScore = () => {
+    $("fb-score").textContent = rated ? slider.value : "–";
+    slider.setAttribute("aria-valuetext", rated ? `${slider.value} จาก 10` : "ยังไม่ได้ให้คะแนน");
+    slider.style.setProperty("--fill", `${(slider.value - 1) / 9 * 100}%`);
+  };
+  ["input", "change", "pointerup"].forEach(ev => slider.addEventListener(ev, () => {
+    rated = true;
+    $("fb-status").textContent = "";
+    showScore();
+  }));
+  showScore();
 
   if (!ENDPOINT) {
     $("fb-submit").disabled = true;
@@ -2364,16 +2380,22 @@ calcIndividual();
   $("fb-form").addEventListener("submit", async e => {
     e.preventDefault();
     if ($("fb-website").value) return;
+    if (!rated) {
+      $("fb-status").textContent = "กรุณาลากปุ่มเพื่อให้คะแนนก่อน";
+      return;
+    }
     $("fb-submit").disabled = true;
     $("fb-status").textContent = "กำลังส่ง…";
     try {
       await send({
         type: "feedback",
-        rating: Number(new FormData(e.target).get("rating")),
+        rating: Number(slider.value),
         name: $("fb-name").value.trim(),
         comment: $("fb-comment").value.trim()
       });
       e.target.reset();
+      rated = false;
+      showScore();
       $("fb-status").textContent = "ส่งแล้ว ขอบคุณครับ/ค่ะ";
     } catch {
       $("fb-status").textContent = "ส่งไม่สำเร็จ กรุณาลองใหม่";
